@@ -6,10 +6,10 @@
   - [x] Form input transaksi manual (pemasukan/pengeluaran)
   - [x] Budget warning bar (>75% kuning, >90% merah)
   - [x] Unit check internal via browser console assert
-- [ ] Fase 2: Voice-to-Expense NLP Lokal (Web Speech API id-ID)
-  - [ ] Integrasi Web Speech API voice capture
-  - [ ] Parser teks: regex nominal (rb, ribu, k, jt, juta), kategori, & nama item
-  - [ ] Preview modal sebelum simpan hasil suara
+- [x] Fase 2: Voice-to-Expense NLP Lokal (Web Speech API id-ID)
+  - [x] Integrasi Web Speech API voice capture
+  - [x] Parser teks: regex nominal (rb, ribu, k, jt, juta), kategori, & nama item
+  - [x] Preview modal sebelum simpan hasil suara
 - [ ] Fase 3: Pemindai Struk OCR (Tesseract.js Client-Side)
   - [ ] Akses kamera HP & file picker input foto
   - [ ] OCR worker client-side parsing merchant, tanggal, total

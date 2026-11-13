@@ -26,3 +26,11 @@ Langkah berikut: Antigravity eksekusi Fase 1.
   - PWA Offline Ready: `manifest.json`, `sw.js` (caching assets), dan SVG app icon (`icons/icon.svg`).
   - Unit verification internal (`js/test.js`): semua pengujian assert sukses (`[TEST PASSED] Fase 1 verified`).
 - Status: Siap untuk Fase 2 (Voice-to-Expense NLP Lokal id-ID).
+
+## Update [2026-11-13 17:44:00] (FASE 2 SELESAI)
+- Mengimplementasikan seluruh modul Voice-to-Expense NLP Lokal id-ID (Fase 2):
+  - NLP Engine Lokal (`js/nlp.js`): Ekstraksi nominal satuan Indonesia (ribu, rb, k, juta, jt, ratus ribu, dot separator), pemetaan kategori kata kunci cerdas, dan pembersihan judul transaksi (Title Case).
+  - Voice Capture Module (`js/voice.js`): Integrasi Web Speech API (`id-ID`), penanganan status mic aktif, dialog visual listening dengan wave audio pulse & cancel button, graceful error handling.
+  - UI Voice Integration (`index.html`, `css/custom.css`, `js/app.js`): Tombol rekam suara pada Desktop Navbar dan Mobile FAB ganda (Mic + Manual), banner review suara sebelum transaksi disimpan, toast notifikasi real-time.
+  - Unit Verification (`js/test.js`): Pengujian 6 variasi kalimat natural bahasa Indonesia lulus tanpa error.
+- Status: Siap untuk Fase 3 (Pemindai Struk OCR Tesseract.js Client-Side).

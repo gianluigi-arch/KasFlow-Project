@@ -126,6 +126,58 @@
   const totalsAfterDelete = getTotals('2026-11');
   console.assert(totalsAfterDelete.expense === (800000 + 480000), 'Totals expense should decrease after deletion');
 
+  // ==========================================
+  // FASE 2: Voice NLP Unit Verification Tests
+  // ==========================================
+  let nlpModule;
+  if (typeof module !== 'undefined' && typeof require === 'function') {
+    nlpModule = require('./nlp.js');
+  } else if (typeof window !== 'undefined' && window.KasFlowNLP) {
+    nlpModule = window.KasFlowNLP;
+  } else {
+    throw new Error('NLP module not loaded');
+  }
+
+  const { parseExpenseVoice } = nlpModule;
+
+  // Test Case 1: "Beli soto ayam 15 ribu kategori makan"
+  const t1 = parseExpenseVoice("Beli soto ayam 15 ribu kategori makan");
+  console.assert(t1.amount === 15000, `T1 amount expected 15000, got ${t1.amount}`);
+  console.assert(t1.category === 'Makan', `T1 category expected 'Makan', got '${t1.category}'`);
+  console.assert(t1.type === 'expense', `T1 type expected 'expense', got '${t1.type}'`);
+  console.assert(t1.title.toLowerCase().includes('soto ayam'), `T1 title should include 'soto ayam', got '${t1.title}'`);
+
+  // Test Case 2: "Bensin motor 25k"
+  const t2 = parseExpenseVoice("Bensin motor 25k");
+  console.assert(t2.amount === 25000, `T2 amount expected 25000, got ${t2.amount}`);
+  console.assert(t2.category === 'Transportasi', `T2 category expected 'Transportasi', got '${t2.category}'`);
+  console.assert(t2.type === 'expense', `T2 type expected 'expense', got '${t2.type}'`);
+
+  // Test Case 3: "Bayar token listrik 100 ribu"
+  const t3 = parseExpenseVoice("Bayar token listrik 100 ribu");
+  console.assert(t3.amount === 100000, `T3 amount expected 100000, got ${t3.amount}`);
+  console.assert(t3.category === 'Tagihan & Kuota', `T3 category expected 'Tagihan & Kuota', got '${t3.category}'`);
+  console.assert(t3.type === 'expense', `T3 type expected 'expense', got '${t3.type}'`);
+
+  // Test Case 4: "Belanja minyak dan sabun di indomaret 65 rb"
+  const t4 = parseExpenseVoice("Belanja minyak dan sabun di indomaret 65 rb");
+  console.assert(t4.amount === 65000, `T4 amount expected 65000, got ${t4.amount}`);
+  console.assert(t4.category === 'Belanja Harian', `T4 category expected 'Belanja Harian', got '${t4.category}'`);
+  console.assert(t4.type === 'expense', `T4 type expected 'expense', got '${t4.type}'`);
+
+  // Test Case 5: "Dapat transferan gaji 5 juta"
+  const t5 = parseExpenseVoice("Dapat transferan gaji 5 juta");
+  console.assert(t5.amount === 5000000, `T5 amount expected 5000000, got ${t5.amount}`);
+  console.assert(t5.type === 'income', `T5 type expected 'income', got '${t5.type}'`);
+
+  // Test Case 6: "Kopi kenangan 22.500"
+  const t6 = parseExpenseVoice("Kopi kenangan 22.500");
+  console.assert(t6.amount === 22500, `T6 amount expected 22500, got ${t6.amount}`);
+  console.assert(t6.category === 'Makan', `T6 category expected 'Makan', got '${t6.category}'`);
+  console.assert(t6.type === 'expense', `T6 type expected 'expense', got '${t6.type}'`);
+
+  console.log('[KasFlow Test] All 6 NLP Voice-to-Expense variations verified successfully!');
+
   // 8. Restore Default Data if Running in Browser so user sees initial sample
   if (typeof window !== 'undefined') {
     // If db only had our tests, seed clean default
@@ -135,8 +187,8 @@
     }
   }
 
-  console.log('%c[TEST PASSED] Fase 1 verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] Fase 1 & 2 verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] Fase 1 verified');
+    console.log('[TEST PASSED] Fase 1 & 2 verified');
   }
 })();

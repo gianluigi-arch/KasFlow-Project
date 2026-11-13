@@ -166,9 +166,23 @@ function openTxModal(prefill = {}) {
   const catInput = document.getElementById('tx-input-category');
   const dateInput = document.getElementById('tx-input-date');
   const noteInput = document.getElementById('tx-input-note');
+  const voiceBanner = document.getElementById('voice-review-banner');
+  const voiceRawText = document.getElementById('voice-raw-transcript');
+  const modalTitle = document.getElementById('tx-modal-title');
+
+  if (prefill.voiceText && voiceBanner && voiceRawText) {
+    voiceBanner.classList.remove('hidden');
+    voiceRawText.textContent = `"${prefill.voiceText}"`;
+    if (modalTitle) modalTitle.textContent = 'Review Transaksi Suara';
+  } else {
+    if (voiceBanner) voiceBanner.classList.add('hidden');
+    if (modalTitle) modalTitle.textContent = 'Catat Transaksi';
+  }
 
   amountInput.value = prefill.amount ? new Intl.NumberFormat('id-ID').format(prefill.amount) : '';
-  if (prefill.category) catInput.value = prefill.category;
+  if (prefill.category && catInput) {
+    catInput.value = prefill.category;
+  }
   dateInput.value = prefill.date || new Date().toISOString().split('T')[0];
   noteInput.value = prefill.note || '';
 
@@ -178,6 +192,49 @@ function openTxModal(prefill = {}) {
 function closeTxModal() {
   const modal = document.getElementById('tx-modal');
   modal.classList.add('hidden');
+  const voiceBanner = document.getElementById('voice-review-banner');
+  if (voiceBanner) voiceBanner.classList.add('hidden');
+}
+
+/**
+ * Toast Notification System
+ */
+function showNotificationToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  if (!container) {
+    alert(message);
+    return;
+  }
+
+  const toast = document.createElement('div');
+  const bg = type === 'error' ? 'bg-rose-600 text-white' : (type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white');
+  const icon = type === 'error' ? 'ph-warning-circle' : (type === 'success' ? 'ph-check-circle' : 'ph-info');
+
+  toast.className = `${bg} px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg flex items-center space-x-2 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+  toast.innerHTML = `<i class="ph-bold ${icon} text-base"></i><span>${escapeHtml(message)}</span>`;
+
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.remove('translate-y-2', 'opacity-0');
+  }, 10);
+
+  setTimeout(() => {
+    toast.classList.add('opacity-0', '-translate-y-2');
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// Global Exposure for Cross-Module Access
+if (typeof window !== 'undefined') {
+  window.openTxModal = openTxModal;
+  window.closeTxModal = closeTxModal;
+  window.showNotificationToast = showNotificationToast;
+  window.switchTab = switchTab;
+  window.filterTx = filterTx;
+  window.setTxType = setTxType;
+  window.handleSaveTx = handleSaveTx;
+  window.handleDeleteTx = handleDeleteTx;
+  window.handleResetData = handleResetData;
 }
 
 /**
