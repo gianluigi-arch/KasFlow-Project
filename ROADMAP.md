@@ -21,3 +21,8 @@
   - [x] Fitur Backup JSON & Ekspor CSV di Pengaturan
   - [x] Dark Mode switch (Tailwind `dark` class + LocalStorage theme persist)
   - [x] Assert unit test analitik & ekspor data di `js/test.js`
+- [x] Craftsmanship & UI/UX Overhaul: Fintech Obsidian Surfaces & Date Sync Bugfix
+  - [x] Pembersihan debug badge & typography tabular-nums
+  - [x] Sinkronisasi otomatis tanggal transaksi bawaan ke bulan aktif
+  - [x] Left sidebar desktop layout + floating mobile bar
+  - [x] Hero debit card visual + 2-col budget grid
