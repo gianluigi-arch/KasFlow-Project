@@ -1,0 +1,21 @@
+- [ ] Fase 1: Fondasi PWA, Layout Responsif, LocalStorage CRUD & Engine Budgeting
+  - [ ] Shell HTML5 + Tailwind CSS CDN + Phosphor/Heroicons SVG
+  - [ ] Service Worker (`sw.js`) & `manifest.json` (PWA offline-ready)
+  - [ ] State manager LocalStorage: transaksi, saldo, limit kategori
+  - [ ] Dashboard mobile bottom-bar & desktop multi-column
+  - [ ] Form input transaksi manual (pemasukan/pengeluaran)
+  - [ ] Budget warning bar (>75% kuning, >90% merah)
+  - [ ] Unit check internal via browser console assert
+- [ ] Fase 2: Voice-to-Expense NLP Lokal (Web Speech API id-ID)
+  - [ ] Integrasi Web Speech API voice capture
+  - [ ] Parser teks: regex nominal (rb, ribu, k, jt, juta), kategori, & nama item
+  - [ ] Preview modal sebelum simpan hasil suara
+- [ ] Fase 3: Pemindai Struk OCR (Tesseract.js Client-Side)
+  - [ ] Akses kamera HP & file picker input foto
+  - [ ] OCR worker client-side parsing merchant, tanggal, total
+  - [ ] Form autofill hasil pemindaian
+- [ ] Fase 4: Analitik Grafik, Celengan Target, & Ekspor Data
+  - [ ] Chart.js tren arus kas bulanan & breakdown pengeluaran
+  - [ ] Modul Celengan Target (simulasi nabung harian)
+  - [ ] Ekspor/Impor CSV & backup JSON
+  - [ ] Dark/Light mode toggle switch
