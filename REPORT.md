@@ -1,3 +1,10 @@
+## Update [2026-11-13 17:49:17] (REVIEW)
+Fase 3 tuntas. OCR Tesseract.js v5 jalan client-side. Preprocessor canvas grayscale + contrast aktif. Parser regex ekstrak toko, tanggal, nominal belanja sukses. UI modal progress bar dan autofill form sinkron. Unit check struk lolos.
+
+Langkah lanjut: eksekusi Fase 4. Pasang visualisasi Chart.js, modul celengan target nabung, ekspor-impor CSV/JSON, dan dark mode switch.
+
+---
+
 ## Update [2026-11-13 17:45:05] (REVIEW)
 Fase 2 tuntas. Voice-to-Expense Web Speech API id-ID, regex NLP nominal, modal review, toast notifikasi beres. Unit test console lulus.
 

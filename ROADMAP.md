@@ -15,8 +15,9 @@
   - [x] Image preprocessor canvas native (grayscale + contrast)
   - [x] Regex parser teks struk: merchant, tanggal, total bayar
   - [x] Loading progress state & autofill ke modal transaksi
-- [ ] Fase 4: Analitik Grafik, Celengan Target, & Ekspor Data
-  - [ ] Chart.js tren arus kas bulanan & breakdown pengeluaran
-  - [ ] Modul Celengan Target (simulasi nabung harian)
-  - [ ] Ekspor/Impor CSV & backup JSON
-  - [ ] Dark/Light mode toggle switch
+- [ ] Fase 4: Analitik Grafik, Celengan Target, Ekspor Data & Dark Mode
+  - [ ] Integrasi Chart.js CDN (bar/line arus kas bulanan + doughnut kategori)
+  - [ ] Modul Celengan Target (kalkulasi nabung harian, progress bar, top-up modal)
+  - [ ] Fitur Backup JSON & Ekspor CSV di Pengaturan
+  - [ ] Dark Mode switch (Tailwind `dark` class + LocalStorage theme persist)
+  - [ ] Assert unit test analitik & ekspor data di `js/test.js`
