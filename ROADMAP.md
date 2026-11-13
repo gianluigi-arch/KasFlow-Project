@@ -11,9 +11,10 @@
   - [x] Parser teks: regex nominal (rb, ribu, k, jt, juta), kategori, & nama item
   - [x] Preview modal sebelum simpan hasil suara
 - [ ] Fase 3: Pemindai Struk OCR (Tesseract.js Client-Side)
-  - [ ] Akses kamera HP & file picker input foto
-  - [ ] OCR worker client-side parsing merchant, tanggal, total
-  - [ ] Form autofill hasil pemindaian
+  - [ ] Integrasi Tesseract.js via CDN & file input kamera HP
+  - [ ] Image preprocessor canvas native (grayscale + contrast)
+  - [ ] Regex parser teks struk: merchant, tanggal, total bayar
+  - [ ] Loading progress state & autofill ke modal transaksi
 - [ ] Fase 4: Analitik Grafik, Celengan Target, & Ekspor Data
   - [ ] Chart.js tren arus kas bulanan & breakdown pengeluaran
   - [ ] Modul Celengan Target (simulasi nabung harian)

@@ -1,50 +1,29 @@
-Eksekusi Fase 2: Voice-to-Expense NLP Lokal id-ID.
+Implementasi Fase 3: Pemindai Struk OCR (Tesseract.js Client-Side).
 
-1. Voice Capture (`js/voice.js` atau integrasi modul):
-- Pakai `window.SpeechRecognition` atau `window.webkitSpeechRecognition`.
-- Set `recognition.lang = 'id-ID'`. Continuous false, interimResults false.
-- Trigger dari tombol mic di Mobile FAB dan Desktop Navbar.
-- Buat visual state: modal listening overlay pulsing merah/hijau, tombol batalkan rekam.
-- Tangani error graceful (browser no-support, mic denied, no speech detected). Tampilkan notifikasi toast jika browser tidak support.
+Kebutuhan teknis:
 
-2. Parser Teks NLP Lokal (`js/nlp.js`):
-- Buat fungsi murni `parseExpenseVoice(text)`.
-- Normalisasi teks: lowercase, trim, hilangkan tanda baca berlebih.
-- Nominal regex:
-  * Deteksi satuan: `k`, `rb`, `ribu`, `jt`, `juta`, `ratus ribu`.
-  * Tangani variasi: "50 ribu" = 50000, "15k" = 15000, "1.5 juta" = 1500000, "2 ratus ribu" = 200000, angka polos "75000".
-- Tipe Transaksi:
-  * Default `expense`.
-  * Set `income` jika ada kata kunci: `gaji`, `dapat uang`, `pemasukan`, `transfer masuk`, `bonus`, `terima`.
-- Kategori matching kata kunci:
-  * `Makan`: makan, minum, soto, bakso, nasi, warteg, kopi, cafe, jajan, beras, sarapan, siang, malam.
-  * `Belanja Harian`: belanja, sabun, odol, minyak, deterjen, indomaret, alfamart, pasar, popok.
-  * `Transportasi`: bensin, pertalite, pertamax, gojek, grab, ojol, angkot, parkir, tol.
-  * `Tagihan & Kuota`: pulsa, kuota, paket data, pln, listrik, token, pdam, wifi, indihome, bpjs.
-  * `Pendidikan`: spp, buku, sekolah, les, kuliah, seragam.
-  * `Hiburan`: bioskop, tiket, main, game, topup.
-  * Fallback: `Lainnya`.
-- Nama item/catatan:
-  * Bersihkan kata stopword awal ("beli", "bayar", "buat", "untuk", "kategori", nominal terdeteksi).
-  * Sisa kata jadi title transaksi (jadikan kapital huruf depan). Contoh: "beli bensin pertalite 30 ribu" judul "Bensin Pertalite", nominal 30000, kategori "Transportasi".
+1. Library & Asset:
+   - Tambah CDN Tesseract.js v5 (unpkg/jsdelivr) di `index.html`.
+   - Update worker script path agar work offline jika dicache Service Worker (`sw.js`).
 
-3. Modal Review Transaksi Suara:
-- Suara selesai diproses, munculkan modal review:
-  * Tampilkan teks suara asli.
-  * Form pre-filled: Judul, Nominal, Kategori, Tipe.
-  * Tombol konfirmasi "Simpan Transaksi" dan tombol edit manual jika parser meleset.
-- Simpan masuk DB `kasflow_db_v1`, trigger update dashboard saldo dan budget bar.
+2. Input & Trigger UI:
+   - Tambah tombol "Scan Struk" di Desktop navbar (`index.html`) samping Voice button.
+   - Tambah opsi scan struk pada mobile UI (tiga aksi: Suara, Kamera/Struk, Manual).
+   - Hidden input: `<input type="file" id="ocr-file-input" accept="image/*" capture="environment" class="hidden">`.
+   - Modal loading OCR: progress percentage (0-100%), cancel button, preview gambar thumbnail.
 
-4. Unit Test Verification (`js/test.js`):
-- Tambah runnable assert test untuk `parseExpenseVoice()` minimal 6 variasi kalimat natural Indonesia:
-  1. "Beli soto ayam 15 ribu kategori makan"
-  2. "Bensin motor 25k"
-  3. "Bayar token listrik 100 ribu"
-  4. "Belanja minyak dan sabun di indomaret 65 rb"
-  5. "Dapat transferan gaji 5 juta"
-  6. "Kopi kenangan 22.500"
-- Pastikan semua assert console lolos tanpa error.
+3. Engine Pemroses Struk (`js/ocr.js`):
+   - Preprocessing native canvas: resize max-width 1200px, convert grayscale, contrast threshold ringan via `ctx.getImageData`. Cepat, akurat, tanpa library berat.
+   - Run Tesseract OCR bahasa `ind` atau `eng` (fallback graceful bila offline model belum siap).
+   - Parser Regex OCR:
+     - Total: cari pola kata "TOTAL", "TAGIHAN", "JUMLAH", "RP", "BAYAR" diikuti nominal angka (`Rp\s*[\d\.,]+`). Ambil angka terbesar valid jika kata kunci gagal.
+     - Tanggal: pola `\d{1,2}[/-]\d{1,2}[/-\d{2,4}`. Konversi ke `YYYY-MM-DD`.
+     - Merchant/Nama Toko: ambil baris teks 1-3 teratas yang bukan sampah OCR (panjang >= 3 char).
+     - Prediksi kategori: kata kunci minimarket/pasar ("indomaret", "alfamart", "supermarket") -> "Belanja Harian", resto/kafe/warung -> "Makan".
+   - Integrasi Autofill: oper objek hasil parsing struk ke `openTxModal({ amount, category, date, note, receiptText })`.
+   - Tampilkan review banner struk pada modal sebelum simpan.
 
-5. Update File:
-- Update `ROADMAP.md` (centang Fase 2).
-- Catat changelog ringkas di `REPORT.md`.
+4. Verifikasi & Safety:
+   - Tambah test case mock teks OCR di `js/test.js`.
+   - Error handling: gambar kabur, OCR gagal, memori limit. Beri notifikasi toast yang jelas.
+   - Update `REPORT.md` dan `ROADMAP.md`.

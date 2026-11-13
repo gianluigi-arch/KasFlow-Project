@@ -1,3 +1,15 @@
+## Update [2026-11-13 17:45:05] (REVIEW)
+Fase 2 tuntas. Voice-to-Expense Web Speech API id-ID, regex NLP nominal, modal review, toast notifikasi beres. Unit test console lulus.
+
+Audit:
+- Voice capture & parsing berjalan baik di desktop dan mobile.
+- FAB ganda & overlay pulse listening responsif.
+- Kurang: Tesseract.js belum dimuat untuk struk belanja.
+
+Lanjut Fase 3: Pemindai Struk OCR client-side.
+
+---
+
 ## Update [2026-11-13 17:40:32] (REVIEW)
 Fase 1 tuntas. Shell PWA, engine LocalStorage, UI responsif mobile desktop, budget warning aktif. Test internal lulus.
 
