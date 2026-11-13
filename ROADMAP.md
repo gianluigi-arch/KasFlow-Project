@@ -10,11 +10,11 @@
   - [x] Integrasi Web Speech API voice capture
   - [x] Parser teks: regex nominal (rb, ribu, k, jt, juta), kategori, & nama item
   - [x] Preview modal sebelum simpan hasil suara
-- [ ] Fase 3: Pemindai Struk OCR (Tesseract.js Client-Side)
-  - [ ] Integrasi Tesseract.js via CDN & file input kamera HP
-  - [ ] Image preprocessor canvas native (grayscale + contrast)
-  - [ ] Regex parser teks struk: merchant, tanggal, total bayar
-  - [ ] Loading progress state & autofill ke modal transaksi
+- [x] Fase 3: Pemindai Struk OCR (Tesseract.js Client-Side)
+  - [x] Integrasi Tesseract.js via CDN & file input kamera HP
+  - [x] Image preprocessor canvas native (grayscale + contrast)
+  - [x] Regex parser teks struk: merchant, tanggal, total bayar
+  - [x] Loading progress state & autofill ke modal transaksi
 - [ ] Fase 4: Analitik Grafik, Celengan Target, & Ekspor Data
   - [ ] Chart.js tren arus kas bulanan & breakdown pengeluaran
   - [ ] Modul Celengan Target (simulasi nabung harian)

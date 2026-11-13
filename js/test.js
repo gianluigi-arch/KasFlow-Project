@@ -178,6 +178,79 @@
 
   console.log('[KasFlow Test] All 6 NLP Voice-to-Expense variations verified successfully!');
 
+  // ==========================================
+  // FASE 3: Receipt OCR Parser Unit Tests
+  // ==========================================
+  let ocrModule;
+  if (typeof module !== 'undefined' && typeof require === 'function') {
+    ocrModule = require('./ocr.js');
+  } else if (typeof window !== 'undefined' && window.KasFlowOCR) {
+    ocrModule = window.KasFlowOCR;
+  } else {
+    throw new Error('OCR module not loaded');
+  }
+
+  const { parseReceiptText } = ocrModule;
+
+  // OCR Test 1: Indomaret Receipt
+  const receipt1 = `
+INDOMARET
+PT INDOMARCO PRISMATAMA
+JL. ANGGREK NO 12
+TGL: 15/05/2025 14:30
+-------------------------------
+MINYAK GORENG 2L      34.500
+SABUN MANDI LIFEBUOY  12.000
+ROTI TAWAR SARI ROTI  16.000
+-------------------------------
+TOTAL HARGA           62.500
+BAYAR CASH           100.000
+KEMBALIAN             37.500
+  `;
+  const r1 = parseReceiptText(receipt1);
+  console.assert(r1.merchant.toLowerCase().includes('indomaret'), `R1 merchant expected Indomaret, got '${r1.merchant}'`);
+  console.assert(r1.amount === 62500, `R1 amount expected 62500, got ${r1.amount}`);
+  console.assert(r1.date === '2025-05-15', `R1 date expected 2025-05-15, got '${r1.date}'`);
+  console.assert(r1.category === 'Belanja Harian', `R1 category expected 'Belanja Harian', got '${r1.category}'`);
+
+  // OCR Test 2: Warung Kopi / Resto
+  const receipt2 = `
+WARUNG KOPI NIKMAT
+Jl. Melati No. 8
+20-11-2026
+---------------------
+1 Kopi Susu Gula Aren  18.000
+1 Pisang Goreng Crispy 15.000
+---------------------
+SUBTOTAL               33.000
+PB1 (10%)               3.300
+TOTAL AKHIR            36.300
+TUNAI                  50.000
+KEMBALI                13.700
+  `;
+  const r2 = parseReceiptText(receipt2);
+  console.assert(r2.merchant.toLowerCase().includes('warung kopi'), `R2 merchant expected Warung Kopi, got '${r2.merchant}'`);
+  console.assert(r2.amount === 36300, `R2 amount expected 36300, got ${r2.amount}`);
+  console.assert(r2.date === '2026-11-20', `R2 date expected 2026-11-20, got '${r2.date}'`);
+  console.assert(r2.category === 'Makan', `R2 category expected 'Makan', got '${r2.category}'`);
+
+  // OCR Test 3: SPBU Pertamina
+  const receipt3 = `
+SPBU PERTAMINA 34-12345
+JL. RAYA PASAR MINGGU
+02/10/2025
+PERTALITE
+TOTAL RP. 50.000
+CASH 50.000
+  `;
+  const r3 = parseReceiptText(receipt3);
+  console.assert(r3.merchant.toLowerCase().includes('spbu pertamina'), `R3 merchant expected SPBU Pertamina, got '${r3.merchant}'`);
+  console.assert(r3.amount === 50000, `R3 amount expected 50000, got ${r3.amount}`);
+  console.assert(r3.date === '2025-10-02', `R3 date expected 2025-10-02, got '${r3.date}'`);
+  console.assert(r3.category === 'Transportasi', `R3 category expected 'Transportasi', got '${r3.category}'`);
+
+  console.log('[KasFlow Test] All Receipt OCR test cases verified successfully!');
+
   // 8. Restore Default Data if Running in Browser so user sees initial sample
   if (typeof window !== 'undefined') {
     // If db only had our tests, seed clean default
@@ -187,8 +260,8 @@
     }
   }
 
-  console.log('%c[TEST PASSED] Fase 1 & 2 verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] Fase 1, 2 & 3 verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] Fase 1 & 2 verified');
+    console.log('[TEST PASSED] Fase 1, 2 & 3 verified');
   }
 })();

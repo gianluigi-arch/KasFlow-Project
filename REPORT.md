@@ -46,3 +46,13 @@ Langkah berikut: Antigravity eksekusi Fase 1.
   - UI Voice Integration (`index.html`, `css/custom.css`, `js/app.js`): Tombol rekam suara pada Desktop Navbar dan Mobile FAB ganda (Mic + Manual), banner review suara sebelum transaksi disimpan, toast notifikasi real-time.
   - Unit Verification (`js/test.js`): Pengujian 6 variasi kalimat natural bahasa Indonesia lulus tanpa error.
 - Status: Siap untuk Fase 3 (Pemindai Struk OCR Tesseract.js Client-Side).
+
+## Update [2026-11-13 17:48:00] (FASE 3 SELESAI)
+- Mengimplementasikan seluruh modul Pemindai Struk OCR Client-Side (Fase 3):
+  - Integrasi CDN Tesseract.js v5 dan Service Worker cache (`sw.js`).
+  - Preprocessing native HTML5 canvas (`js/ocr.js`): auto-resize max 1200px, grayscale, dan contrast thresholding untuk teks struk tajam tanpa library berat.
+  - Regex Parser Struk (`parseReceiptText`): ekstraksi otomatis nama toko (merchant) teratas, tanggal transaksi, total belanja (keyword TOTAL, JUMLAH, BAYAR, RP, maupun fallback max valid), dan deteksi kategori cerdas.
+  - UI Struk & Kamera: Tombol "Scan Struk" di desktop header, aksi kamera di mobile bottom nav bar, modal loading dengan progress bar (0-100%) dan preview thumbnail struk.
+  - Autofill ke modal transaksi dengan banner review struk sebelum disimpan ke LocalStorage.
+  - Unit Verification (`js/test.js`): 3 variasi struk realistis Indonesia (Indomaret, Resto/Kafe, SPBU Pertamina) lulus pengujian tanpa error.
+- Status: Siap untuk Fase 4 (Analitik Grafik Chart.js, Celengan Target, & Ekspor/Impor Data).

@@ -168,15 +168,30 @@ function openTxModal(prefill = {}) {
   const noteInput = document.getElementById('tx-input-note');
   const voiceBanner = document.getElementById('voice-review-banner');
   const voiceRawText = document.getElementById('voice-raw-transcript');
+  const receiptBanner = document.getElementById('receipt-review-banner');
+  const receiptSummary = document.getElementById('receipt-raw-summary');
   const modalTitle = document.getElementById('tx-modal-title');
 
+  // Handle Voice Review Banner
   if (prefill.voiceText && voiceBanner && voiceRawText) {
     voiceBanner.classList.remove('hidden');
     voiceRawText.textContent = `"${prefill.voiceText}"`;
     if (modalTitle) modalTitle.textContent = 'Review Transaksi Suara';
   } else {
     if (voiceBanner) voiceBanner.classList.add('hidden');
-    if (modalTitle) modalTitle.textContent = 'Catat Transaksi';
+  }
+
+  // Handle Receipt Review Banner
+  if (prefill.receiptText && receiptBanner && receiptSummary) {
+    receiptBanner.classList.remove('hidden');
+    receiptSummary.textContent = prefill.receiptText;
+    if (modalTitle) modalTitle.textContent = 'Review Transaksi Struk OCR';
+  } else {
+    if (receiptBanner) receiptBanner.classList.add('hidden');
+  }
+
+  if (!prefill.voiceText && !prefill.receiptText && modalTitle) {
+    modalTitle.textContent = 'Catat Transaksi';
   }
 
   amountInput.value = prefill.amount ? new Intl.NumberFormat('id-ID').format(prefill.amount) : '';
@@ -194,6 +209,88 @@ function closeTxModal() {
   modal.classList.add('hidden');
   const voiceBanner = document.getElementById('voice-review-banner');
   if (voiceBanner) voiceBanner.classList.add('hidden');
+  const receiptBanner = document.getElementById('receipt-review-banner');
+  if (receiptBanner) receiptBanner.classList.add('hidden');
+}
+
+/**
+ * Receipt OCR Scanner Handlers
+ */
+let ocrAbortController = null;
+
+function triggerScanReceipt() {
+  const fileInput = document.getElementById('ocr-file-input');
+  if (fileInput) {
+    fileInput.value = ''; // reset so onchange triggers even for same file
+    fileInput.click();
+  }
+}
+
+async function handleReceiptFileSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const ocrModal = document.getElementById('ocr-modal');
+  const previewImg = document.getElementById('ocr-preview-img');
+  const progressBar = document.getElementById('ocr-progress-bar');
+  const progressText = document.getElementById('ocr-progress-text');
+  const statusText = document.getElementById('ocr-status-text');
+
+  // Preview thumbnail
+  if (previewImg) {
+    previewImg.src = URL.createObjectURL(file);
+  }
+
+  // Show modal
+  if (ocrModal) ocrModal.classList.remove('hidden');
+  if (progressBar) progressBar.style.width = '10%';
+  if (progressText) progressText.textContent = '10%';
+  if (statusText) statusText.textContent = 'Mempersiapkan gambar...';
+
+  try {
+    const parsed = await window.KasFlowOCR.processReceiptImage(file, (info) => {
+      const pct = Math.round((info.progress || 0.1) * 100);
+      if (progressBar) progressBar.style.width = `${pct}%`;
+      if (progressText) progressText.textContent = `${pct}%`;
+
+      if (statusText) {
+        if (info.status === 'preprocessing') statusText.textContent = 'Meningkatkan kontras gambar...';
+        else if (info.status === 'recognizing') statusText.textContent = 'Membaca teks struk (Tesseract)...';
+        else if (info.status === 'parsing') statusText.textContent = 'Mengekstrak total & toko...';
+        else if (info.status === 'completed') statusText.textContent = 'Selesai!';
+      }
+    });
+
+    // Close loading modal
+    cancelReceiptScan();
+
+    // Open review modal
+    const summary = `${parsed.merchant} | ${parsed.date || ''} | ${window.KasFlowDB.formatRupiah(parsed.amount)}`;
+    openTxModal({
+      type: 'expense',
+      amount: parsed.amount,
+      category: parsed.category,
+      date: parsed.date,
+      note: parsed.merchant,
+      receiptText: summary
+    });
+
+    showNotificationToast('Struk berhasil dipindai! Silakan periksa data.', 'success');
+  } catch (err) {
+    console.error('[KasFlow OCR] Error processing receipt:', err);
+    cancelReceiptScan();
+    showNotificationToast('Gagal memindai struk: ' + (err.message || 'Terjadi kesalahan.'), 'error');
+  }
+}
+
+function cancelReceiptScan() {
+  const ocrModal = document.getElementById('ocr-modal');
+  if (ocrModal) ocrModal.classList.add('hidden');
+  const previewImg = document.getElementById('ocr-preview-img');
+  if (previewImg && previewImg.src.startsWith('blob:')) {
+    URL.revokeObjectURL(previewImg.src);
+    previewImg.src = '';
+  }
 }
 
 /**
@@ -235,6 +332,9 @@ if (typeof window !== 'undefined') {
   window.handleSaveTx = handleSaveTx;
   window.handleDeleteTx = handleDeleteTx;
   window.handleResetData = handleResetData;
+  window.triggerScanReceipt = triggerScanReceipt;
+  window.handleReceiptFileSelected = handleReceiptFileSelected;
+  window.cancelReceiptScan = cancelReceiptScan;
 }
 
 /**

@@ -35,12 +35,18 @@
   <!-- Phosphor Icons (CDN) for clean modern UI icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
+  <!-- Tesseract.js v5 Client-Side OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
   <link rel="stylesheet" href="css/custom.css">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased select-none md:select-auto">
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- Hidden File Input for Receipt Camera / File Picker -->
+  <input type="file" id="ocr-file-input" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptFileSelected(event)">
 
   <!-- Desktop & Tablet Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
@@ -52,7 +58,7 @@
         <div>
           <div class="flex items-center space-x-2">
             <span class="text-xl font-bold tracking-tight text-slate-900">Kas<span class="text-brand-600">Flow</span></span>
-            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-brand-50 text-brand-700 rounded-full border border-brand-200">Fase 2</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-brand-50 text-brand-700 rounded-full border border-brand-200">Fase 3</span>
           </div>
           <p class="text-xs text-slate-500 hidden sm:block">Kelola Keuangan Keluarga Lebih Bijak</p>
         </div>
@@ -78,15 +84,19 @@
         </button>
       </nav>
 
-      <!-- Desktop Quick Actions (Voice + Manual) -->
+      <!-- Desktop Quick Actions (Voice + Scan Struk + Manual) -->
       <div class="hidden md:flex items-center space-x-2.5">
         <button onclick="window.KasFlowVoice.startListening()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-sm rounded-xl flex items-center space-x-1.5 transition active:scale-95 shadow-sm">
           <i class="ph-bold ph-microphone text-lg"></i>
           <span>Input Suara</span>
         </button>
+        <button onclick="triggerScanReceipt()" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 font-semibold text-sm rounded-xl flex items-center space-x-1.5 transition active:scale-95 shadow-sm">
+          <i class="ph-bold ph-camera text-lg"></i>
+          <span>Scan Struk</span>
+        </button>
         <button onclick="openTxModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm rounded-xl shadow-sm shadow-brand-600/30 flex items-center space-x-2 transition active:scale-95">
           <i class="ph-bold ph-plus-circle text-lg"></i>
-          <span>Catat Transaksi</span>
+          <span>Catat Manual</span>
         </button>
       </div>
     </div>
@@ -263,7 +273,7 @@
           <div class="text-xs font-semibold text-slate-500 uppercase">Status Sistem</div>
           <div class="flex justify-between text-sm py-1 border-b border-slate-200/60">
             <span class="text-slate-600">Versi KasFlow</span>
-            <span class="font-semibold text-slate-800">1.1.0 (Fase 2 Voice-to-Expense Ready)</span>
+            <span class="font-semibold text-slate-800">1.2.0 (Fase 3 Receipt OCR Ready)</span>
           </div>
           <div class="flex justify-between text-sm py-1 border-b border-slate-200/60">
             <span class="text-slate-600">Penyimpanan</span>
@@ -272,6 +282,10 @@
           <div class="flex justify-between text-sm py-1 border-b border-slate-200/60">
             <span class="text-slate-600">Voice NLP id-ID</span>
             <span class="font-semibold text-emerald-600">Aktif (Web Speech API)</span>
+          </div>
+          <div class="flex justify-between text-sm py-1 border-b border-slate-200/60">
+            <span class="text-slate-600">Receipt OCR</span>
+            <span class="font-semibold text-blue-600">Aktif (Tesseract.js Client-Side)</span>
           </div>
           <div class="flex justify-between text-sm py-1">
             <span class="text-slate-600">Service Worker</span>
@@ -292,7 +306,7 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation Bar (Sticky Bottom) -->
+  <!-- Mobile Bottom Navigation Bar (Sticky Bottom) with Triple Action: Voice, Scan Struk, Manual -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 shadow-lg bottom-safe">
     <div class="flex items-center justify-around h-16 px-1 relative">
       <button onclick="switchTab('home')" class="mobile-nav-btn nav-home flex-1 flex flex-col items-center justify-center text-brand-600 font-semibold py-1">
@@ -304,13 +318,16 @@
         <span class="text-[10px] mt-0.5">Riwayat</span>
       </button>
 
-      <!-- Center Dual Action Buttons: Voice Mic + Manual FAB -->
-      <div class="flex items-center justify-center -mt-6 space-x-2 px-1">
-        <button onclick="window.KasFlowVoice.startListening()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-lg shadow-rose-500/40 active:scale-95 transition transform" title="Input Suara">
-          <i class="ph-bold ph-microphone text-xl"></i>
+      <!-- Center Triple Action Buttons: Voice Mic + OCR Camera + Manual FAB -->
+      <div class="flex items-center justify-center -mt-6 space-x-1.5 px-0.5">
+        <button onclick="window.KasFlowVoice.startListening()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/30 active:scale-95 transition transform" title="Input Suara">
+          <i class="ph-bold ph-microphone text-lg"></i>
         </button>
-        <button onclick="openTxModal()" class="w-12 h-12 rounded-full bg-gradient-to-tr from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-lg shadow-brand-500/40 active:scale-95 transition transform" title="Catat Manual">
-          <i class="ph-bold ph-plus text-2xl"></i>
+        <button onclick="triggerScanReceipt()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/30 active:scale-95 transition transform" title="Scan Struk">
+          <i class="ph-bold ph-camera text-lg"></i>
+        </button>
+        <button onclick="openTxModal()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-md shadow-brand-500/30 active:scale-95 transition transform" title="Catat Manual">
+          <i class="ph-bold ph-plus text-xl"></i>
         </button>
       </div>
 
@@ -371,6 +388,48 @@
     </div>
   </div>
 
+  <!-- OCR Receipt Processing Modal -->
+  <div id="ocr-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-md modal-backdrop"></div>
+
+    <!-- Modal Content Card -->
+    <div class="relative bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl z-10 modal-content text-center space-y-4">
+      <div class="flex justify-between items-center text-xs text-slate-400">
+        <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 font-semibold border border-blue-100">
+          <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
+          <span>Memindai Struk OCR...</span>
+        </span>
+        <button onclick="cancelReceiptScan()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Image Preview Thumbnail -->
+      <div class="w-full h-36 bg-slate-100 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-200 relative">
+        <img id="ocr-preview-img" src="" alt="Preview Struk" class="w-full h-full object-contain">
+        <div class="absolute inset-0 bg-blue-600/5 pointer-events-none"></div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-semibold text-slate-600">
+          <span id="ocr-status-text">Memproses gambar...</span>
+          <span id="ocr-progress-text">10%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+          <div id="ocr-progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400">Tesseract.js sedang mengekstrak nama toko, tanggal, dan total belanja.</p>
+
+      <button onclick="cancelReceiptScan()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition">
+        Batalkan
+      </button>
+    </div>
+  </div>
+
   <!-- Quick / Review Transaction Modal -->
   <div id="tx-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center">
     <!-- Backdrop -->
@@ -400,6 +459,16 @@
         <span class="text-[10px] text-amber-700 mt-1 block">Silakan koreksi atau langsung simpan transaksi di bawah ini.</span>
       </div>
 
+      <!-- Receipt OCR Review Banner -->
+      <div id="receipt-review-banner" class="hidden mt-3 p-3 bg-blue-50 rounded-xl border border-blue-200 text-xs">
+        <div class="flex items-center space-x-1.5 font-bold text-blue-800 mb-1">
+          <i class="ph-bold ph-receipt text-blue-600"></i>
+          <span>Hasil Scan Struk OCR:</span>
+        </div>
+        <p id="receipt-raw-summary" class="text-slate-700 font-medium text-[11px] bg-white/70 p-1.5 rounded-lg border border-blue-200/60"></p>
+        <span class="text-[10px] text-blue-700 mt-1 block">Data otomatis terisi dari struk. Silakan periksa kembali sebelum simpan.</span>
+      </div>
+
       <!-- Transaction Form -->
       <form id="form-transaction" onsubmit="handleSaveTx(event)" class="mt-4 space-y-4">
         <!-- Type Switch (Pengeluaran vs Pemasukan) -->
@@ -426,7 +495,7 @@
         <!-- Catatan / Nama Item -->
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Judul / Keterangan Transaksi</label>
-          <input type="text" id="tx-input-note" placeholder="Contoh: Soto Ayam, Bensin Motor, Token Listrik" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+          <input type="text" id="tx-input-note" placeholder="Contoh: Indomaret, Soto Ayam, Token Listrik" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
         </div>
 
         <!-- Category Dropdown -->
@@ -464,6 +533,7 @@
   <script src="js/db.js"></script>
   <script src="js/nlp.js"></script>
   <script src="js/voice.js"></script>
+  <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
   <script src="js/test.js"></script>
 </body>
