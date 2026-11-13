@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KasFlow - Smart Family Finance</title>
+  <meta name="description" content="Aplikasi pencatat pengeluaran harian dan anggaran keluarga cerdas">
+  <meta name="theme-color" content="#10b981">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Phosphor Icons (CDN) for clean modern UI icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased select-none md:select-auto">
+
+  <!-- Desktop & Tablet Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i class="ph-bold ph-wallet text-2xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xl font-bold tracking-tight text-slate-900">Kas<span class="text-brand-600">Flow</span></span>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-brand-50 text-brand-700 rounded-full border border-brand-200">Fase 1</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">Kelola Keuangan Keluarga Lebih Bijak</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+        <button onclick="switchTab('home')" class="nav-btn nav-home px-3.5 py-2 rounded-lg text-sm font-semibold text-brand-700 bg-brand-50 flex items-center space-x-1.5 transition">
+          <i class="ph-bold ph-house"></i>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="switchTab('transactions')" class="nav-btn nav-transactions px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center space-x-1.5 transition">
+          <i class="ph-bold ph-receipt"></i>
+          <span>Riwayat</span>
+        </button>
+        <button onclick="switchTab('budgets')" class="nav-btn nav-budgets px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center space-x-1.5 transition">
+          <i class="ph-bold ph-chart-pie-slice"></i>
+          <span>Anggaran</span>
+        </button>
+        <button onclick="switchTab('settings')" class="nav-btn nav-settings px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center space-x-1.5 transition">
+          <i class="ph-bold ph-gear"></i>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <!-- Desktop Quick Add Button -->
+      <div class="hidden md:flex items-center space-x-3">
+        <button onclick="openTxModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm rounded-xl shadow-sm shadow-brand-600/30 flex items-center space-x-2 transition active:scale-95">
+          <i class="ph-bold ph-plus-circle text-lg"></i>
+          <span>Catat Transaksi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-safe">
+
+    <!-- View: Dashboard / Home -->
+    <section id="view-home" class="view-panel space-y-6">
+
+      <!-- Saldo Summary Cards (Mobile & Desktop) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Sisa Saldo -->
+        <div class="bg-gradient-to-br from-brand-600 to-emerald-700 rounded-2xl p-5 text-white shadow-lg shadow-brand-600/20 card-hover relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+          <div class="flex items-center justify-between text-brand-100 mb-2">
+            <span class="text-xs uppercase font-semibold tracking-wider">Sisa Saldo Kas</span>
+            <i class="ph-bold ph-vault text-xl"></i>
+          </div>
+          <div id="stat-balance" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Rp 0</div>
+          <div class="mt-3 flex items-center text-xs text-brand-100">
+            <i class="ph-bold ph-calendar-blank mr-1"></i>
+            <span id="current-month-label">Bulan Ini</span>
+          </div>
+        </div>
+
+        <!-- Total Pemasukan -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs uppercase font-semibold tracking-wider">Pemasukan</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i class="ph-bold ph-arrow-down-left text-lg"></i>
+            </div>
+          </div>
+          <div id="stat-income" class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">Rp 0</div>
+          <div class="mt-3 text-xs text-slate-500">Total pemasukan tercatat</div>
+        </div>
+
+        <!-- Total Pengeluaran -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs uppercase font-semibold tracking-wider">Pengeluaran</span>
+            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i class="ph-bold ph-arrow-up-right text-lg"></i>
+            </div>
+          </div>
+          <div id="stat-expense" class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">Rp 0</div>
+          <div id="stat-budget-usage" class="mt-3 text-xs text-slate-500">0% dari pagu anggaran</div>
+        </div>
+      </div>
+
+      <!-- Desktop & Mobile Two-Column Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Transaksi Terakhir (7 cols on Desktop) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-2">
+                <i class="ph-bold ph-clock-counter-clockwise text-brand-600 text-lg"></i>
+                <h2 class="text-base font-bold text-slate-800">Transaksi Terakhir</h2>
+              </div>
+              <button onclick="switchTab('transactions')" class="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline">
+                Lihat Semua
+              </button>
+            </div>
+
+            <!-- List Container -->
+            <div id="recent-transactions-list" class="divide-y divide-slate-100">
+              <!-- Rendered via js/app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Status Anggaran & Peringatan (5 cols on Desktop) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center space-x-2">
+                <i class="ph-bold ph-chart-pie-slice text-brand-600 text-lg"></i>
+                <h2 class="text-base font-bold text-slate-800">Indikator Anggaran</h2>
+              </div>
+              <button onclick="switchTab('budgets')" class="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline">
+                Atur Pagu
+              </button>
+            </div>
+
+            <!-- Total Budget Bar -->
+            <div class="mb-5 p-3.5 bg-slate-50 rounded-xl border border-slate-200/60">
+              <div class="flex justify-between items-center text-xs text-slate-600 mb-1.5">
+                <span class="font-medium">Total Terpakai Bulan Ini</span>
+                <span id="overall-percentage-badge" class="font-bold text-slate-800">0%</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                <div id="overall-progress-bar" class="bg-brand-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <div class="flex justify-between items-center text-[11px] text-slate-500 mt-1.5">
+                <span id="overall-spent-text">Rp 0 terpakai</span>
+                <span id="overall-limit-text">Pagu: Rp 0</span>
+              </div>
+            </div>
+
+            <!-- Category Budget Progress List -->
+            <div id="category-budget-list" class="space-y-3">
+              <!-- Rendered via js/app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Riwayat Transaksi Lengkap -->
+    <section id="view-transactions" class="view-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Riwayat Transaksi</h2>
+            <p class="text-xs text-slate-500">Semua riwayat pemasukan dan pengeluaran</p>
+          </div>
+          <!-- Filter Tabs -->
+          <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl text-xs font-medium">
+            <button onclick="filterTx('all')" id="filter-btn-all" class="filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-800 font-semibold shadow-sm">Semua</button>
+            <button onclick="filterTx('expense')" id="filter-btn-expense" class="filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Pengeluaran</button>
+            <button onclick="filterTx('income')" id="filter-btn-income" class="filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Pemasukan</button>
+          </div>
+        </div>
+
+        <div id="all-transactions-list" class="divide-y divide-slate-100">
+          <!-- Rendered via js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Atur Budget / Anggaran -->
+    <section id="view-budgets" class="view-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Pengaturan Pagu Anggaran</h2>
+            <p class="text-xs text-slate-500">Atur batas pengeluaran bulanan dan per kategori</p>
+          </div>
+        </div>
+
+        <!-- Form Edit Monthly Limit -->
+        <form id="form-monthly-limit" class="mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide">Pagu Total Bulanan</label>
+            <span class="text-xs text-slate-500">Batas keseluruhan pengeluaran per bulan</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <input type="text" id="input-monthly-limit" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 w-44" placeholder="Rp 5.000.000">
+            <button type="submit" class="px-4 py-2 bg-brand-600 text-white text-sm font-semibold rounded-lg hover:bg-brand-700 transition">Simpan</button>
+          </div>
+        </form>
+
+        <!-- Category Budgets Table / Editor -->
+        <div class="space-y-3" id="budget-editor-list">
+          <!-- Rendered via js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Pengaturan -->
+    <section id="view-settings" class="view-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Pengaturan Aplikasi</h2>
+          <p class="text-xs text-slate-500">Konfigurasi dan manajemen data lokal</p>
+        </div>
+
+        <!-- Info Sistem -->
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Status Sistem</div>
+          <div class="flex justify-between text-sm py-1 border-b border-slate-200/60">
+            <span class="text-slate-600">Versi KasFlow</span>
+            <span class="font-semibold text-slate-800">1.0.0 (Fase 1 Ready)</span>
+          </div>
+          <div class="flex justify-between text-sm py-1 border-b border-slate-200/60">
+            <span class="text-slate-600">Penyimpanan</span>
+            <span class="font-semibold text-emerald-600">LocalStorage Offline Aktif</span>
+          </div>
+          <div class="flex justify-between text-sm py-1">
+            <span class="text-slate-600">Service Worker</span>
+            <span id="sw-status-label" class="font-semibold text-slate-700">Mengecek...</span>
+          </div>
+        </div>
+
+        <!-- Reset Data -->
+        <div class="p-4 bg-rose-50/60 rounded-xl border border-rose-200">
+          <h3 class="text-sm font-bold text-rose-800">Zona Bahaya</h3>
+          <p class="text-xs text-rose-600 mt-1 mb-3">Reset ulang database ke setelan awal (data transaksi uji coba).</p>
+          <button onclick="handleResetData()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg transition">
+            Reset Data ke Awal
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Sticky Bottom) -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 shadow-lg bottom-safe">
+    <div class="flex items-center justify-around h-16 px-2 relative">
+      <button onclick="switchTab('home')" class="mobile-nav-btn nav-home flex-1 flex flex-col items-center justify-center text-brand-600 font-semibold py-1">
+        <i class="ph-bold ph-house text-xl"></i>
+        <span class="text-[10px] mt-0.5">Home</span>
+      </button>
+      <button onclick="switchTab('transactions')" class="mobile-nav-btn nav-transactions flex-1 flex flex-col items-center justify-center text-slate-400 font-medium py-1">
+        <i class="ph-bold ph-receipt text-xl"></i>
+        <span class="text-[10px] mt-0.5">Riwayat</span>
+      </button>
+
+      <!-- Center Floating Action Button (FAB) -->
+      <div class="flex-1 flex justify-center -mt-6">
+        <button onclick="openTxModal()" class="w-14 h-14 rounded-full bg-gradient-to-tr from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-lg shadow-brand-500/40 active:scale-95 transition transform">
+          <i class="ph-bold ph-plus text-2xl"></i>
+        </button>
+      </div>
+
+      <button onclick="switchTab('budgets')" class="mobile-nav-btn nav-budgets flex-1 flex flex-col items-center justify-center text-slate-400 font-medium py-1">
+        <i class="ph-bold ph-chart-pie-slice text-xl"></i>
+        <span class="text-[10px] mt-0.5">Budget</span>
+      </button>
+      <button onclick="switchTab('settings')" class="mobile-nav-btn nav-settings flex-1 flex flex-col items-center justify-center text-slate-400 font-medium py-1">
+        <i class="ph-bold ph-gear text-xl"></i>
+        <span class="text-[10px] mt-0.5">Setelan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Quick Transaction Modal -->
+  <div id="tx-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm modal-backdrop" onclick="closeTxModal()"></div>
+
+    <!-- Modal Content Card -->
+    <div class="relative bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-6 shadow-2xl z-10 modal-content overflow-y-auto max-h-[90vh]">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+            <i class="ph-bold ph-plus-circle text-lg"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-800">Catat Transaksi</h3>
+        </div>
+        <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Transaction Form -->
+      <form id="form-transaction" onsubmit="handleSaveTx(event)" class="mt-4 space-y-4">
+        <!-- Type Switch (Pengeluaran vs Pemasukan) -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button type="button" id="btn-type-expense" onclick="setTxType('expense')" class="py-2 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-rose-500 text-white shadow-sm">
+            <i class="ph-bold ph-arrow-up-right"></i>
+            <span>Pengeluaran</span>
+          </button>
+          <button type="button" id="btn-type-income" onclick="setTxType('income')" class="py-2 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 text-slate-600 hover:text-slate-900">
+            <i class="ph-bold ph-arrow-down-left"></i>
+            <span>Pemasukan</span>
+          </button>
+        </div>
+
+        <!-- Input Nominal -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp) *</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-sm">Rp</span>
+            <input type="text" id="tx-input-amount" required inputmode="numeric" placeholder="0" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+          </div>
+        </div>
+
+        <!-- Category Dropdown -->
+        <div id="tx-category-group">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori *</label>
+          <select id="tx-input-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+            <option value="Makan">Makan</option>
+            <option value="Belanja Harian">Belanja Harian</option>
+            <option value="Tagihan & Kuota">Tagihan & Kuota</option>
+            <option value="Transportasi">Transportasi</option>
+            <option value="Pendidikan/Anak">Pendidikan/Anak</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <!-- Tanggal -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+          <input type="date" id="tx-input-date" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+        </div>
+
+        <!-- Catatan / Keterangan -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan / Keterangan</label>
+          <input type="text" id="tx-input-note" placeholder="Contoh: Makan siang warteg, token listrik" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-brand-600/30 transition flex items-center justify-center space-x-2">
+            <i class="ph-bold ph-check"></i>
+            <span>Simpan Transaksi</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/test.js"></script>
+</body>
+</html>

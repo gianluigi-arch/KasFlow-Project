@@ -1,11 +1,11 @@
-- [ ] Fase 1: Fondasi PWA, Layout Responsif, LocalStorage CRUD & Engine Budgeting
-  - [ ] Shell HTML5 + Tailwind CSS CDN + Phosphor/Heroicons SVG
-  - [ ] Service Worker (`sw.js`) & `manifest.json` (PWA offline-ready)
-  - [ ] State manager LocalStorage: transaksi, saldo, limit kategori
-  - [ ] Dashboard mobile bottom-bar & desktop multi-column
-  - [ ] Form input transaksi manual (pemasukan/pengeluaran)
-  - [ ] Budget warning bar (>75% kuning, >90% merah)
-  - [ ] Unit check internal via browser console assert
+- [x] Fase 1: Fondasi PWA, Layout Responsif, LocalStorage CRUD & Engine Budgeting
+  - [x] Shell HTML5 + Tailwind CSS CDN + Phosphor/Heroicons SVG
+  - [x] Service Worker (`sw.js`) & `manifest.json` (PWA offline-ready)
+  - [x] State manager LocalStorage: transaksi, saldo, limit kategori
+  - [x] Dashboard mobile bottom-bar & desktop multi-column
+  - [x] Form input transaksi manual (pemasukan/pengeluaran)
+  - [x] Budget warning bar (>75% kuning, >90% merah)
+  - [x] Unit check internal via browser console assert
 - [ ] Fase 2: Voice-to-Expense NLP Lokal (Web Speech API id-ID)
   - [ ] Integrasi Web Speech API voice capture
   - [ ] Parser teks: regex nominal (rb, ribu, k, jt, juta), kategori, & nama item

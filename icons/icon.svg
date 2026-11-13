@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#flowGrad)" />
+  <g filter="url(#shadow)">
+    <!-- Wallet Card Shape -->
+    <rect x="96" y="144" width="320" height="224" rx="28" fill="#FFFFFF" fill-opacity="0.95" />
+    <!-- Wallet Top Band -->
+    <path d="M96 172 C96 156.5 108.5 144 124 144 L388 144 C403.5 144 416 156.5 416 172 L416 200 L96 200 Z" fill="#D1FAE5" />
+    <!-- Flow Curves / Graph / Rupiah sign -->
+    <path d="M144 290 Q 200 220, 256 260 T 368 220" fill="none" stroke="#059669" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="368" cy="220" r="14" fill="#10B981" />
+    <!-- Pocket flap -->
+    <rect x="300" y="226" width="116" height="60" rx="16" fill="#047857" />
+    <circle cx="330" cy="256" r="10" fill="#FBBF24" />
+  </g>
+</svg>
