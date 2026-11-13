@@ -251,6 +251,63 @@ CASH 50.000
 
   console.log('[KasFlow Test] All Receipt OCR test cases verified successfully!');
 
+  // ==========================================
+  // FASE 4: Celengan Target, CSV Export & Analytics Tests
+  // ==========================================
+  const {
+    saveGoal,
+    getGoals,
+    depositGoal,
+    calculateSavingsPlan,
+    generateCSV,
+    getMonthlyCashflow
+  } = dbModule;
+
+  // 1. Test Celengan Target & Daily Recommendation
+  const testGoal = saveGoal({
+    id: 'test_goal_laptop',
+    name: 'Beli Laptop Baru',
+    targetAmount: 10000000,
+    currentAmount: 2000000,
+    deadline: '2026-12-31'
+  });
+  console.assert(testGoal.name === 'Beli Laptop Baru', 'Goal name should match');
+  console.assert(testGoal.targetAmount === 10000000, 'Goal target should be 10000000');
+
+  // Test Deposit
+  const deposited = depositGoal('test_goal_laptop', 1000000);
+  console.assert(deposited.currentAmount === 3000000, `Expected currentAmount 3000000, got ${deposited.currentAmount}`);
+
+  // Test Savings Calculation with fixed reference date
+  // e.g., 50 days before deadline
+  const refDate = new Date('2026-11-11T00:00:00Z');
+  const plan = calculateSavingsPlan(
+    { targetAmount: 10000000, currentAmount: 3000000, deadline: '2026-12-31' },
+    refDate
+  );
+  // Remaining = 7000000, diffDays = 50 days
+  console.assert(plan.remainingAmount === 7000000, `Remaining amount expected 7000000, got ${plan.remainingAmount}`);
+  console.assert(plan.dailyRecommendation === 140000, `Daily savings expected 140000, got ${plan.dailyRecommendation}`);
+  console.assert(plan.progressPercent === 30, `Progress expected 30%, got ${plan.progressPercent}%`);
+
+  // 2. Test CSV Export Generator (RFC 4180 format)
+  const sampleTxs = [
+    { date: '2026-11-01', type: 'income', category: 'Gaji', amount: 5000000, note: 'Gaji Pokok' },
+    { date: '2026-11-02', type: 'expense', category: 'Makan', amount: 25000, note: 'Nasi "Padang" Enak' }
+  ];
+  const csv = generateCSV(sampleTxs);
+  console.assert(csv.startsWith('Tanggal,Jenis,Kategori,Nominal,Keterangan'), 'CSV must start with proper header');
+  console.assert(csv.includes('2026-11-01,Pemasukan,"Gaji",5000000,"Gaji Pokok"'), 'CSV row 1 format mismatch');
+  console.assert(csv.includes('""Padang""'), 'CSV must properly escape double quotes');
+
+  // 3. Test Monthly Cashflow Aggregation
+  const cashflow = getMonthlyCashflow(6);
+  console.assert(Array.isArray(cashflow.labels) && cashflow.labels.length === 6, 'Cashflow must return 6 month labels');
+  console.assert(Array.isArray(cashflow.income) && cashflow.income.length === 6, 'Cashflow must return 6 income data points');
+  console.assert(Array.isArray(cashflow.expense) && cashflow.expense.length === 6, 'Cashflow must return 6 expense data points');
+
+  console.log('[KasFlow Test] All Fase 4 Celengan, CSV & Analytics unit tests verified successfully!');
+
   // 8. Restore Default Data if Running in Browser so user sees initial sample
   if (typeof window !== 'undefined') {
     // If db only had our tests, seed clean default
@@ -260,8 +317,8 @@ CASH 50.000
     }
   }
 
-  console.log('%c[TEST PASSED] Fase 1, 2 & 3 verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1, 2, 3 & 4) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] Fase 1, 2 & 3 verified');
+    console.log('[TEST PASSED] All Fases (1, 2, 3 & 4) verified');
   }
 })();

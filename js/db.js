@@ -1,9 +1,10 @@
 /**
  * KasFlow Database Engine (LocalStorage)
- * Key: kasflow_db_v1
+ * Keys: kasflow_db_v1, kasflow_goals
  */
 
 const STORAGE_KEY = 'kasflow_db_v1';
+const GOALS_KEY = 'kasflow_goals';
 
 // Default initial database schema
 const DEFAULT_DB = {
@@ -33,6 +34,24 @@ const DEFAULT_DB = {
     }
   ]
 };
+
+// Default sample goals
+const DEFAULT_GOALS = [
+  {
+    id: 'goal_1',
+    name: 'Dana Darurat Keluarga',
+    targetAmount: 10000000,
+    currentAmount: 3500000,
+    deadline: '2026-12-31'
+  },
+  {
+    id: 'goal_2',
+    name: 'Liburan Akhir Tahun',
+    targetAmount: 5000000,
+    currentAmount: 1500000,
+    deadline: '2026-12-15'
+  }
+];
 
 // Node.js localStorage fallback for testing
 let _memoryStorage = {};
@@ -99,7 +118,6 @@ function getDB() {
       return JSON.parse(JSON.stringify(DEFAULT_DB));
     }
     const data = JSON.parse(raw);
-    // Ensure all critical sections exist
     if (!data.settings) data.settings = { ...DEFAULT_DB.settings };
     if (!data.budgets) data.budgets = { ...DEFAULT_DB.budgets };
     if (!data.budgets.categories) data.budgets.categories = { ...DEFAULT_DB.budgets.categories };
@@ -122,7 +140,6 @@ function saveDB(data) {
 
 /**
  * Add a transaction
- * tx: { type: 'expense'|'income', amount: number, category: string, note: string, date: string }
  */
 function addTx(tx) {
   if (!tx || typeof tx !== 'object') throw new Error('Transaction data is required');
@@ -195,10 +212,7 @@ function getTotals(filterMonth = null) {
   let expense = 0;
 
   db.transactions.forEach(tx => {
-    if (filterMonth) {
-      // filterMonth format: 'YYYY-MM'
-      if (!tx.date || !tx.date.startsWith(filterMonth)) return;
-    }
+    if (filterMonth && (!tx.date || !tx.date.startsWith(filterMonth))) return;
     const amt = Number(tx.amount) || 0;
     if (tx.type === 'income') {
       income += amt;
@@ -222,7 +236,6 @@ function getCategorySpending(filterMonth = null) {
   const categories = db.budgets.categories;
   const spending = {};
 
-  // Initialize all known categories with 0
   Object.keys(categories).forEach(cat => {
     spending[cat] = 0;
   });
@@ -236,7 +249,6 @@ function getCategorySpending(filterMonth = null) {
     spending[cat] = (spending[cat] || 0) + amt;
   });
 
-  // Calculate percentage and status color
   const report = {};
   let totalExpense = 0;
   let totalBudget = 0;
@@ -248,16 +260,16 @@ function getCategorySpending(filterMonth = null) {
     totalBudget += limit;
     const percentage = limit > 0 ? (spent / limit) * 100 : 0;
     
-    let status = 'normal'; // < 75% hijau
+    let status = 'normal';
     let colorClass = 'bg-emerald-500';
     let textClass = 'text-emerald-700';
 
     if (percentage > 90) {
-      status = 'danger'; // > 90% merah
+      status = 'danger';
       colorClass = 'bg-rose-500';
       textClass = 'text-rose-700';
     } else if (percentage >= 75) {
-      status = 'warning'; // 75-90% kuning/oranye
+      status = 'warning';
       colorClass = 'bg-amber-500';
       textClass = 'text-amber-700';
     }
@@ -283,11 +295,272 @@ function getCategorySpending(filterMonth = null) {
   };
 }
 
-// Export for module/Node.js or assign to window in browser
+// ==========================================
+// FASE 4: Celengan Target (Savings Goals)
+// ==========================================
+
+function getGoals() {
+  try {
+    const raw = storageAdapter.getItem(GOALS_KEY);
+    if (!raw) {
+      storageAdapter.setItem(GOALS_KEY, JSON.stringify(DEFAULT_GOALS));
+      return JSON.parse(JSON.stringify(DEFAULT_GOALS));
+    }
+    const goals = JSON.parse(raw);
+    return Array.isArray(goals) ? goals : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveGoal(goal) {
+  if (!goal || typeof goal !== 'object') throw new Error('Goal data is required');
+  const goals = getGoals();
+  const id = goal.id || `goal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const targetAmount = Math.max(0, Number(goal.targetAmount) || 0);
+  const currentAmount = Math.max(0, Number(goal.currentAmount) || 0);
+  const deadline = goal.deadline || new Date(Date.now() + 90 * 86400000).toISOString().split('T')[0];
+
+  const existingIdx = goals.findIndex(g => g.id === id);
+  const goalObj = {
+    id,
+    name: (goal.name || 'Target Impian').trim(),
+    targetAmount,
+    currentAmount,
+    deadline
+  };
+
+  if (existingIdx >= 0) {
+    goals[existingIdx] = goalObj;
+  } else {
+    goals.push(goalObj);
+  }
+
+  storageAdapter.setItem(GOALS_KEY, JSON.stringify(goals));
+  return goalObj;
+}
+
+function depositGoal(id, amount) {
+  const numericAmount = Math.max(0, Number(amount) || 0);
+  if (numericAmount <= 0) throw new Error('Nominal setor harus lebih dari 0');
+
+  const goals = getGoals();
+  const goal = goals.find(g => g.id === id);
+  if (!goal) throw new Error('Target celengan tidak ditemukan');
+
+  goal.currentAmount = (goal.currentAmount || 0) + numericAmount;
+  storageAdapter.setItem(GOALS_KEY, JSON.stringify(goals));
+  return goal;
+}
+
+function deleteGoal(id) {
+  const goals = getGoals();
+  const filtered = goals.filter(g => g.id !== id);
+  if (filtered.length !== goals.length) {
+    storageAdapter.setItem(GOALS_KEY, JSON.stringify(filtered));
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Calculate recommended daily & weekly savings
+ */
+function calculateSavingsPlan(goal, referenceDate = new Date()) {
+  const target = Number(goal.targetAmount) || 0;
+  const current = Number(goal.currentAmount) || 0;
+  const remaining = Math.max(0, target - current);
+
+  const refTime = new Date(referenceDate).setHours(0, 0, 0, 0);
+  const deadTime = new Date(goal.deadline).setHours(0, 0, 0, 0);
+  const diffDays = Math.max(1, Math.ceil((deadTime - refTime) / (1000 * 60 * 60 * 24)));
+
+  const daily = remaining > 0 ? Math.ceil(remaining / diffDays) : 0;
+  const weekly = remaining > 0 ? Math.ceil(remaining / Math.max(1, Math.ceil(diffDays / 7))) : 0;
+  const progressPercent = target > 0 ? Math.min(100, Math.round((current / target) * 100)) : 0;
+
+  return {
+    remainingDays: diffDays,
+    remainingAmount: remaining,
+    dailyRecommendation: daily,
+    weeklyRecommendation: weekly,
+    progressPercent
+  };
+}
+
+// ==========================================
+// FASE 4: Analytics Aggregation Functions
+// ==========================================
+
+function getMonthlyCashflow(monthsCount = 6) {
+  const db = getDB();
+  const txs = db.transactions;
+
+  // Generate recent month strings in chronological order
+  const monthKeys = [];
+  const monthLabels = [];
+  const now = new Date();
+
+  for (let i = monthsCount - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    monthKeys.push(key);
+    monthLabels.push(d.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }));
+  }
+
+  const incomeData = new Array(monthsCount).fill(0);
+  const expenseData = new Array(monthsCount).fill(0);
+
+  txs.forEach(tx => {
+    if (!tx.date) return;
+    const txMonth = tx.date.slice(0, 7); // 'YYYY-MM'
+    const idx = monthKeys.indexOf(txMonth);
+    if (idx >= 0) {
+      const amt = Number(tx.amount) || 0;
+      if (tx.type === 'income') {
+        incomeData[idx] += amt;
+      } else {
+        expenseData[idx] += amt;
+      }
+    }
+  });
+
+  return {
+    monthKeys,
+    labels: monthLabels,
+    income: incomeData,
+    expense: expenseData
+  };
+}
+
+function getCategoryBreakdown(filterMonth = null) {
+  const db = getDB();
+  const spending = {};
+
+  db.transactions.forEach(tx => {
+    if (tx.type !== 'expense') return;
+    if (filterMonth && (!tx.date || !tx.date.startsWith(filterMonth))) return;
+    const cat = tx.category || 'Lainnya';
+    const amt = Number(tx.amount) || 0;
+    spending[cat] = (spending[cat] || 0) + amt;
+  });
+
+  const categories = Object.keys(spending);
+  const amounts = categories.map(c => spending[c]);
+  const total = amounts.reduce((a, b) => a + b, 0);
+
+  return {
+    categories,
+    amounts,
+    total
+  };
+}
+
+// ==========================================
+// FASE 4: Backup, Export & Import CSV / JSON
+// ==========================================
+
+/**
+ * Pure RFC 4180 CSV generator
+ */
+function generateCSV(transactions) {
+  const header = 'Tanggal,Jenis,Kategori,Nominal,Keterangan';
+  if (!Array.isArray(transactions) || transactions.length === 0) {
+    return header;
+  }
+
+  const rows = transactions.map(t => {
+    const date = t.date || '';
+    const type = t.type === 'income' ? 'Pemasukan' : 'Pengeluaran';
+    const cat = `"${(t.category || '').replace(/"/g, '""')}"`;
+    const amt = Number(t.amount) || 0;
+    const note = `"${(t.note || '').replace(/"/g, '""')}"`;
+    return `${date},${type},${cat},${amt},${note}`;
+  });
+
+  return [header, ...rows].join('\n');
+}
+
+/**
+ * Trigger CSV file download in browser
+ */
+function exportTransactionsToCSV() {
+  const db = getDB();
+  const csvContent = generateCSV(db.transactions);
+  if (typeof window === 'undefined' || !window.Blob) return csvContent;
+
+  const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `KasFlow_Transaksi_${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  return true;
+}
+
+/**
+ * Trigger JSON backup download in browser
+ */
+function exportBackupJSON() {
+  const payload = {
+    app: 'KasFlow',
+    version: '1.2.0',
+    exportedAt: new Date().toISOString(),
+    db: getDB(),
+    goals: getGoals()
+  };
+
+  const jsonStr = JSON.stringify(payload, null, 2);
+  if (typeof window === 'undefined' || !window.Blob) return jsonStr;
+
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `KasFlow_Backup_${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  return true;
+}
+
+/**
+ * Validate and restore JSON backup
+ */
+function importBackupJSON(jsonString) {
+  try {
+    const data = JSON.parse(jsonString);
+    if (!data || typeof data !== 'object') throw new Error('Format JSON tidak valid');
+
+    // Extract db and goals
+    const dbToRestore = data.db || data;
+    if (!dbToRestore.transactions || !Array.isArray(dbToRestore.transactions)) {
+      throw new Error('Data transaksi tidak ditemukan dalam file backup');
+    }
+
+    saveDB(dbToRestore);
+
+    if (data.goals && Array.isArray(data.goals)) {
+      storageAdapter.setItem(GOALS_KEY, JSON.stringify(data.goals));
+    }
+
+    return true;
+  } catch (err) {
+    throw new Error('Gagal impor backup: ' + err.message);
+  }
+}
+
+// Module export for Node.js testing and window binding
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     STORAGE_KEY,
+    GOALS_KEY,
     DEFAULT_DB,
+    DEFAULT_GOALS,
     storageAdapter,
     formatRupiah,
     parseRupiah,
@@ -298,14 +571,27 @@ if (typeof module !== 'undefined' && module.exports) {
     updateBudget,
     updateMonthlyLimit,
     getTotals,
-    getCategorySpending
+    getCategorySpending,
+    getGoals,
+    saveGoal,
+    depositGoal,
+    deleteGoal,
+    calculateSavingsPlan,
+    getMonthlyCashflow,
+    getCategoryBreakdown,
+    generateCSV,
+    exportTransactionsToCSV,
+    exportBackupJSON,
+    importBackupJSON
   };
 }
 
 if (typeof window !== 'undefined') {
   window.KasFlowDB = {
     STORAGE_KEY,
+    GOALS_KEY,
     DEFAULT_DB,
+    DEFAULT_GOALS,
     storageAdapter,
     formatRupiah,
     parseRupiah,
@@ -316,6 +602,17 @@ if (typeof window !== 'undefined') {
     updateBudget,
     updateMonthlyLimit,
     getTotals,
-    getCategorySpending
+    getCategorySpending,
+    getGoals,
+    saveGoal,
+    depositGoal,
+    deleteGoal,
+    calculateSavingsPlan,
+    getMonthlyCashflow,
+    getCategoryBreakdown,
+    generateCSV,
+    exportTransactionsToCSV,
+    exportBackupJSON,
+    importBackupJSON
   };
 }

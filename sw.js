@@ -2,7 +2,7 @@
  * KasFlow Service Worker (Offline-ready)
  */
 
-const CACHE_NAME = 'kasflow-cache-v3';
+const CACHE_NAME = 'kasflow-cache-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const ASSETS_TO_CACHE = [
   './js/nlp.js',
   './js/voice.js',
   './js/ocr.js',
+  './js/analytics.js',
   './js/app.js',
   './js/test.js',
   './icons/icon.svg'
