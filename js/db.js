@@ -6,11 +6,19 @@
 const STORAGE_KEY = 'kasflow_db_v1';
 const GOALS_KEY = 'kasflow_goals';
 
-// Default initial database schema
+// Helper to get active year and month (e.g. '2026-11')
+function getActiveYearMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+const currentYM = getActiveYearMonth();
+
+// Default initial database schema with synchronized active month dates
 const DEFAULT_DB = {
   settings: {
     currency: 'IDR',
-    theme: 'light'
+    theme: 'dark'
   },
   budgets: {
     monthlyLimit: 5000000,
@@ -25,12 +33,44 @@ const DEFAULT_DB = {
   },
   transactions: [
     {
-      id: 'tx_1700000000000',
+      id: 'tx_seed_1',
+      type: 'income',
+      amount: 6500000,
+      category: 'Gaji',
+      note: 'Gaji Bulanan',
+      date: `${currentYM}-01`
+    },
+    {
+      id: 'tx_seed_2',
       type: 'expense',
-      amount: 25000,
+      amount: 350000,
+      category: 'Belanja Harian',
+      note: 'Belanja Mingguan Pasar & Sayur',
+      date: `${currentYM}-03`
+    },
+    {
+      id: 'tx_seed_3',
+      type: 'expense',
+      amount: 275000,
+      category: 'Tagihan & Kuota',
+      note: 'Token Listrik PLN & Kuota Internet',
+      date: `${currentYM}-06`
+    },
+    {
+      id: 'tx_seed_4',
+      type: 'expense',
+      amount: 35000,
       category: 'Makan',
-      note: 'Nasi Padang',
-      date: '2025-05-01'
+      note: 'Nasi Padang Spesial',
+      date: `${currentYM}-10`
+    },
+    {
+      id: 'tx_seed_5',
+      type: 'expense',
+      amount: 50000,
+      category: 'Transportasi',
+      note: 'Bensin Motor Pertalite',
+      date: `${currentYM}-12`
     }
   ]
 };
@@ -42,14 +82,14 @@ const DEFAULT_GOALS = [
     name: 'Dana Darurat Keluarga',
     targetAmount: 10000000,
     currentAmount: 3500000,
-    deadline: '2026-12-31'
+    deadline: `${currentYM.slice(0, 4)}-12-31`
   },
   {
     id: 'goal_2',
     name: 'Liburan Akhir Tahun',
     targetAmount: 5000000,
-    currentAmount: 1500000,
-    deadline: '2026-12-15'
+    currentAmount: 2000000,
+    deadline: `${currentYM.slice(0, 4)}-12-25`
   }
 ];
 
@@ -108,7 +148,7 @@ function parseRupiah(str) {
 }
 
 /**
- * Retrieve database object
+ * Retrieve database object and auto-sync legacy seed dates to current month
  */
 function getDB() {
   try {
@@ -122,6 +162,20 @@ function getDB() {
     if (!data.budgets) data.budgets = { ...DEFAULT_DB.budgets };
     if (!data.budgets.categories) data.budgets.categories = { ...DEFAULT_DB.budgets.categories };
     if (!Array.isArray(data.transactions)) data.transactions = [...DEFAULT_DB.transactions];
+
+    // Auto-fix legacy sample dates (e.g. '2025-05-01') to active current month
+    let modified = false;
+    data.transactions.forEach(tx => {
+      if (tx.date && tx.date.startsWith('2025-05')) {
+        tx.date = tx.date.replace('2025-05', currentYM);
+        modified = true;
+      }
+    });
+
+    if (modified) {
+      saveDB(data);
+    }
+
     return data;
   } catch (err) {
     console.error('[KasFlow DB] Parse error, restoring default:', err);
@@ -262,16 +316,16 @@ function getCategorySpending(filterMonth = null) {
     
     let status = 'normal';
     let colorClass = 'bg-emerald-500';
-    let textClass = 'text-emerald-700';
+    let textClass = 'text-emerald-700 dark:text-emerald-400';
 
     if (percentage > 90) {
       status = 'danger';
       colorClass = 'bg-rose-500';
-      textClass = 'text-rose-700';
+      textClass = 'text-rose-700 dark:text-rose-400';
     } else if (percentage >= 75) {
       status = 'warning';
       colorClass = 'bg-amber-500';
-      textClass = 'text-amber-700';
+      textClass = 'text-amber-700 dark:text-amber-400';
     }
 
     report[cat] = {
@@ -296,7 +350,7 @@ function getCategorySpending(filterMonth = null) {
 }
 
 // ==========================================
-// FASE 4: Celengan Target (Savings Goals)
+// Celengan Target (Savings Goals)
 // ==========================================
 
 function getGoals() {
@@ -319,7 +373,7 @@ function saveGoal(goal) {
   const id = goal.id || `goal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   const targetAmount = Math.max(0, Number(goal.targetAmount) || 0);
   const currentAmount = Math.max(0, Number(goal.currentAmount) || 0);
-  const deadline = goal.deadline || new Date(Date.now() + 90 * 86400000).toISOString().split('T')[0];
+  const deadline = goal.deadline || `${currentYM.slice(0, 4)}-12-31`;
 
   const existingIdx = goals.findIndex(g => g.id === id);
   const goalObj = {
@@ -389,14 +443,13 @@ function calculateSavingsPlan(goal, referenceDate = new Date()) {
 }
 
 // ==========================================
-// FASE 4: Analytics Aggregation Functions
+// Analytics Aggregation Functions
 // ==========================================
 
 function getMonthlyCashflow(monthsCount = 6) {
   const db = getDB();
   const txs = db.transactions;
 
-  // Generate recent month strings in chronological order
   const monthKeys = [];
   const monthLabels = [];
   const now = new Date();
@@ -413,7 +466,7 @@ function getMonthlyCashflow(monthsCount = 6) {
 
   txs.forEach(tx => {
     if (!tx.date) return;
-    const txMonth = tx.date.slice(0, 7); // 'YYYY-MM'
+    const txMonth = tx.date.slice(0, 7);
     const idx = monthKeys.indexOf(txMonth);
     if (idx >= 0) {
       const amt = Number(tx.amount) || 0;
@@ -457,12 +510,9 @@ function getCategoryBreakdown(filterMonth = null) {
 }
 
 // ==========================================
-// FASE 4: Backup, Export & Import CSV / JSON
+// Backup, Export & Import CSV / JSON
 // ==========================================
 
-/**
- * Pure RFC 4180 CSV generator
- */
 function generateCSV(transactions) {
   const header = 'Tanggal,Jenis,Kategori,Nominal,Keterangan';
   if (!Array.isArray(transactions) || transactions.length === 0) {
@@ -481,9 +531,6 @@ function generateCSV(transactions) {
   return [header, ...rows].join('\n');
 }
 
-/**
- * Trigger CSV file download in browser
- */
 function exportTransactionsToCSV() {
   const db = getDB();
   const csvContent = generateCSV(db.transactions);
@@ -501,13 +548,10 @@ function exportTransactionsToCSV() {
   return true;
 }
 
-/**
- * Trigger JSON backup download in browser
- */
 function exportBackupJSON() {
   const payload = {
     app: 'KasFlow',
-    version: '1.2.0',
+    version: '2.0.0',
     exportedAt: new Date().toISOString(),
     db: getDB(),
     goals: getGoals()
@@ -528,15 +572,11 @@ function exportBackupJSON() {
   return true;
 }
 
-/**
- * Validate and restore JSON backup
- */
 function importBackupJSON(jsonString) {
   try {
     const data = JSON.parse(jsonString);
     if (!data || typeof data !== 'object') throw new Error('Format JSON tidak valid');
 
-    // Extract db and goals
     const dbToRestore = data.db || data;
     if (!dbToRestore.transactions || !Array.isArray(dbToRestore.transactions)) {
       throw new Error('Data transaksi tidak ditemukan dalam file backup');
@@ -554,7 +594,6 @@ function importBackupJSON(jsonString) {
   }
 }
 
-// Module export for Node.js testing and window binding
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     STORAGE_KEY,

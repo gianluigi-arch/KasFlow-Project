@@ -85,3 +85,16 @@ Langkah berikut: Antigravity eksekusi Fase 1.
   - Mode Gelap (Dark Mode): Toggle switch dark mode, persistensi state ke `localStorage` (`kasflow_theme`), dan styling Tailwind `dark:` di seluruh komponen kartu, navbar, header, dan modal.
   - Unit Verification (`js/test.js`): Validasi kalkulasi nabung harian, format CSV dengan quote escaping, dan agregasi arus kas bulanan lulus pengujian tanpa error (`[TEST PASSED] All Fases (1, 2, 3 & 4) verified`).
 - Status: Seluruh Roadmap KasFlow (Fase 1 s/d 4) telah lengkap diimplementasikan dan terverifikasi secara penuh.
+
+## Update [2026-11-13 18:14:00] (CRAFTSMANSHIP UI/UX OVERHAUL & BUG FIX)
+- Perombakan total UI/UX ke standar produk fintech modern berkelas:
+  - Hapus Semua Jejak Debug & Badge: Menghapus badge fase di logo KasFlow dan menghapus teks bahasa Inggris `EXPENSE`/`INCOME` di kartu transaksi. Digantikan dengan format bersih nominal `- Rp 25.000` (soft rose) dan `+ Rp ...` (soft emerald) dengan tipografi tabular-nums.
+  - Perbaikan Bug Sinkronisasi Tanggal Transaksi: Data bawaan/seed kini otomatis disinkronkan ke bulan aktif berjalan (November 2026), sehingga Sisa Saldo, Pemasukan, Pengeluaran, dan Progress Bar Anggaran langsung sinkron 100% tanpa delay.
+  - Restrukturisasi Layout & Navigasi Desktop & Mobile:
+    * Desktop (`>= 1024px`): Left Sidebar ramping (`w-60`) berisi navigasi vertikal lengkap dan widget status penyimpanan lokal; Area konten lega (`max-w-6xl`) dengan Top Bar sapaan kontekstual dan 3 tombol aksi cepat (`Rekam Suara`, `Scan Struk`, `+ Catat Manual`).
+    * Mobile (`< 1024px`): Header ringkas di atas + Floating Bottom Navigation Bar dengan tombol aksi cepat terpusat.
+  - Estetika Visual Fintech Modern:
+    * Palet warna Obsidian Zinc `#09090B` dengan permukaan kartu `#121215` dan border hairline `rgba(255,255,255,0.07)` (atau mode Terang `#F8FAFC` dengan kartu putih bersih).
+    * Hero Balance Card bergaya kartu debit/fintech premium bertekstur subtle dengan tipografi angka besar tabular-nums dan pill status kesehatan kas.
+    * Grid 2-kolom kartu indikator anggaran yang ringkas dengan sisa anggaran per kategori dan progress bar tipis `h-1.5`.
+- Status: Verifikasi unit test (`js/test.js`) lulus 100%. Tampilan siap pakai dengan visual elegan dan profesional.

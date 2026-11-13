@@ -617,6 +617,9 @@ function renderSummaryStats() {
   const monthLabel = document.getElementById('current-month-label');
   if (monthLabel) monthLabel.textContent = monthName;
 
+  const greetingMonth = document.getElementById('topbar-month-subtitle');
+  if (greetingMonth) greetingMonth.textContent = `Ringkasan arus kas & anggaran Anda bulan ${monthName}`;
+
   const totals = window.KasFlowDB.getTotals(monthStr);
   const spending = window.KasFlowDB.getCategorySpending(monthStr);
 
@@ -624,12 +627,27 @@ function renderSummaryStats() {
   const statIncome = document.getElementById('stat-income');
   const statExpense = document.getElementById('stat-expense');
   const statBudgetUsage = document.getElementById('stat-budget-usage');
+  const cashHealthBadge = document.getElementById('cash-health-pill');
 
   if (statBalance) statBalance.textContent = window.KasFlowDB.formatRupiah(totals.balance);
   if (statIncome) statIncome.textContent = window.KasFlowDB.formatRupiah(totals.income);
   if (statExpense) statExpense.textContent = window.KasFlowDB.formatRupiah(totals.expense);
   if (statBudgetUsage) {
-    statBudgetUsage.textContent = `${spending.overallPercentage}% dari total pagu bulanan`;
+    statBudgetUsage.textContent = `${spending.overallPercentage}% dari pagu bulanan`;
+  }
+
+  // Update Health Pill
+  if (cashHealthBadge) {
+    if (spending.overallPercentage > 90) {
+      cashHealthBadge.className = 'inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20';
+      cashHealthBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span><span>Pagu Kritis (>90%)</span>';
+    } else if (spending.overallPercentage >= 75) {
+      cashHealthBadge.className = 'inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20';
+      cashHealthBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Waspada (75-90%)</span>';
+    } else {
+      cashHealthBadge.className = 'inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+      cashHealthBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Kondisi Kas Sehat</span>';
+    }
   }
 
   const monthlyInput = document.getElementById('input-monthly-limit');
@@ -650,10 +668,10 @@ function renderRecentTransactions() {
 
   if (txs.length === 0) {
     container.innerHTML = `
-      <div class="py-8 text-center text-slate-400 dark:text-slate-500">
+      <div class="py-10 text-center text-zinc-400 dark:text-zinc-500">
         <i class="ph-bold ph-receipt text-3xl mb-2 inline-block"></i>
-        <p class="text-sm">Belum ada transaksi.</p>
-        <button onclick="openTxModal()" class="mt-2 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Tambah Sekarang</button>
+        <p class="text-xs">Belum ada transaksi di bulan ini.</p>
+        <button onclick="openTxModal()" class="mt-2 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Catat Sekarang</button>
       </div>
     `;
     return;
@@ -678,7 +696,7 @@ function renderTransactionsList() {
 
   if (txs.length === 0) {
     container.innerHTML = `
-      <div class="py-12 text-center text-slate-400 dark:text-slate-500">
+      <div class="py-12 text-center text-zinc-400 dark:text-zinc-500">
         <i class="ph-bold ph-receipt text-4xl mb-2 inline-block"></i>
         <p class="text-sm">Tidak ada transaksi ditemukan.</p>
       </div>
@@ -690,24 +708,26 @@ function renderTransactionsList() {
 }
 
 /**
- * Render single transaction row
+ * Render single transaction row (Clean Fintech Aesthetics, No Debug/English Badges)
  */
 function renderTxRow(tx) {
   const isIncome = tx.type === 'income';
   const meta = CATEGORY_ICONS[tx.category] || CATEGORY_ICONS['Lainnya'];
   const formattedAmount = window.KasFlowDB.formatRupiah(tx.amount);
   const sign = isIncome ? '+' : '-';
-  const amountColor = isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-white';
+  const amountColor = isIncome 
+    ? 'text-emerald-600 dark:text-emerald-400' 
+    : 'text-rose-500 dark:text-rose-400';
 
   return `
-    <div class="py-3 flex items-center justify-between group hover:bg-slate-50/80 dark:hover:bg-slate-800/40 rounded-xl px-2 -mx-2 transition">
+    <div class="py-3 flex items-center justify-between group hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 rounded-xl px-2.5 -mx-2.5 transition">
       <div class="flex items-center space-x-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0 border border-zinc-200/50 dark:border-zinc-800/60 shadow-xs">
           <i class="ph-bold ${meta.icon} text-lg"></i>
         </div>
         <div class="min-w-0">
-          <div class="text-sm font-semibold text-slate-800 dark:text-white truncate">${escapeHtml(tx.note || tx.category)}</div>
-          <div class="flex items-center space-x-2 text-xs text-slate-400 dark:text-slate-500">
+          <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(tx.note || tx.category)}</div>
+          <div class="flex items-center space-x-2 text-xs text-zinc-400 dark:text-zinc-500">
             <span>${escapeHtml(tx.category)}</span>
             <span>•</span>
             <span>${tx.date || '-'}</span>
@@ -716,10 +736,9 @@ function renderTxRow(tx) {
       </div>
       <div class="flex items-center space-x-3 shrink-0 ml-3">
         <div class="text-right">
-          <div class="text-sm font-bold ${amountColor}">${sign} ${formattedAmount}</div>
-          <div class="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">${tx.type}</div>
+          <div class="text-sm font-semibold tabular-nums ${amountColor}">${sign} ${formattedAmount}</div>
         </div>
-        <button onclick="handleDeleteTx('${tx.id}')" class="p-1.5 text-slate-300 dark:text-slate-600 hover:text-rose-500 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Hapus">
+        <button onclick="handleDeleteTx('${tx.id}')" class="p-1.5 text-zinc-300 dark:text-zinc-600 hover:text-rose-500 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition opacity-0 group-hover:opacity-100 focus:opacity-100" title="Hapus">
           <i class="ph-bold ph-trash text-base"></i>
         </button>
       </div>
@@ -728,7 +747,7 @@ function renderTxRow(tx) {
 }
 
 /**
- * Render Budget Indicators
+ * Render Budget Indicators with Modern 2-Column Grid
  */
 function renderBudgetIndicators() {
   const now = new Date();
@@ -747,7 +766,7 @@ function renderBudgetIndicators() {
     overallSpent.textContent = `${window.KasFlowDB.formatRupiah(spending.totalExpense)} terpakai`;
     overallLimit.textContent = `Pagu: ${window.KasFlowDB.formatRupiah(spending.monthlyLimit)}`;
 
-    overallBar.className = 'h-3 rounded-full transition-all duration-500';
+    overallBar.className = 'h-2 rounded-full transition-all duration-500';
     if (spending.overallPercentage > 90) {
       overallBar.classList.add('bg-rose-500');
       overallBadge.className = 'font-bold text-rose-600 dark:text-rose-400 animate-budget-alert';
@@ -756,7 +775,7 @@ function renderBudgetIndicators() {
       overallBadge.className = 'font-bold text-amber-600 dark:text-amber-400';
     } else {
       overallBar.classList.add('bg-brand-500');
-      overallBadge.className = 'font-bold text-slate-800 dark:text-white';
+      overallBadge.className = 'font-bold text-zinc-800 dark:text-zinc-200';
     }
   }
 
@@ -764,30 +783,59 @@ function renderBudgetIndicators() {
   if (!catContainer) return;
 
   const catKeys = Object.keys(spending.categories);
+  catContainer.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
   catContainer.innerHTML = catKeys.map(cat => {
     const item = spending.categories[cat];
     const pct = Math.min(100, item.percentage);
+    const meta = CATEGORY_ICONS[cat] || CATEGORY_ICONS['Lainnya'];
     
-    let badgeHtml = '';
+    let badgeClass = 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20';
+    let barColor = 'bg-emerald-500';
+
     if (item.status === 'danger') {
-      badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px] font-bold animate-budget-alert">Peringatan >90%</span>`;
+      badgeClass = 'text-rose-500 bg-rose-500/10 border-rose-500/20 animate-budget-alert';
+      barColor = 'bg-rose-500';
     } else if (item.status === 'warning') {
-      badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[10px] font-bold">Waspada 75-90%</span>`;
+      badgeClass = 'text-amber-500 bg-amber-500/10 border-amber-500/20';
+      barColor = 'bg-amber-500';
     }
 
     return `
-      <div class="p-3 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 transition bg-white dark:bg-slate-900">
-        <div class="flex items-center justify-between text-xs mb-1.5">
-          <div class="flex items-center space-x-1.5">
-            <span class="font-semibold text-slate-800 dark:text-white">${escapeHtml(cat)}</span>
-            ${badgeHtml}
+      <div class="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#121215] shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center space-x-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center text-sm shrink-0">
+                <i class="ph-bold ${meta.icon}"></i>
+              </div>
+              <span class="font-semibold text-xs text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(cat)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass} tabular-nums shrink-0">
+              ${item.percentage}%
+            </span>
           </div>
-          <span class="font-bold ${item.textClass}">${item.percentage}%</span>
+
+          <div class="mt-2">
+            <div class="text-[11px] text-zinc-400 dark:text-zinc-500">Sisa Anggaran</div>
+            <div class="text-sm font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+              ${window.KasFlowDB.formatRupiah(item.remaining)}
+            </div>
+          </div>
         </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-          <div class="${item.colorClass} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+
+        <div class="mt-3">
+          <div class="w-full bg-zinc-100 dark:bg-zinc-800/80 rounded-full h-1.5 overflow-hidden">
+            <div class="${barColor} h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+          <div class="flex justify-between items-center text-[10px] text-zinc-400 dark:text-zinc-500 mt-1.5 tabular-nums">
+            <span>Terpakai ${window.KasFlowDB.formatRupiah(item.spent)}</span>
+            <span>Batas ${window.KasFlowDB.formatRupiah(item.limit)}</span>
+          </div>
         </div>
-        <div class="flex justify-between items-center text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+      </div>
+    `;
+  }).join('');
+}
           <span>${window.KasFlowDB.formatRupiah(item.spent)}</span>
           <span>Batas: ${window.KasFlowDB.formatRupiah(item.limit)}</span>
         </div>
