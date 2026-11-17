@@ -47,7 +47,7 @@ function toggleDarkMode() {
 }
 
 function initApp() {
-  // Alias query compatibility for #transaction-modal & #voice-modal
+  // Alias query compatibility for #transaction-modal & #voice-modal, etc.
   if (typeof document !== 'undefined') {
     const origGetElementById = document.getElementById.bind(document);
     document.getElementById = function (id) {
@@ -55,6 +55,8 @@ function initApp() {
       if (id === 'voice-modal' || id === 'modal-voice') return origGetElementById('voice-overlay');
       if (id === 'modal-ocr') return origGetElementById('ocr-modal');
       if (id === 'modal-budget') return origGetElementById('budget-modal');
+      if (id === 'targetDate' || id === 'goal-deadline-input') return origGetElementById('targetDate') || origGetElementById('goal-deadline-input');
+      if (id === 'importJsonInput' || id === 'import-json-input') return origGetElementById('importJsonInput') || origGetElementById('import-json-input');
       if (id === 'wallpaper-layer') return origGetElementById('wallpaper-layer') || origGetElementById('ambient-wallpaper');
       if (id === 'cursor-spotlight') return origGetElementById('cursor-spotlight') || origGetElementById('interactive-spotlight');
       return origGetElementById(id);
@@ -602,7 +604,10 @@ function openGoalModal() {
   document.getElementById('goal-name-input').value = '';
   document.getElementById('goal-target-input').value = '';
   document.getElementById('goal-current-input').value = '';
-  document.getElementById('goal-deadline-input').value = new Date(Date.now() + 60 * 86400000).toISOString().split('T')[0];
+  const dateInput = document.getElementById('targetDate') || document.getElementById('goal-deadline-input');
+  if (dateInput) {
+    dateInput.value = new Date(Date.now() + 60 * 86400000).toISOString().split('T')[0];
+  }
 }
 
 function closeGoalModal() {
@@ -615,7 +620,8 @@ function handleSaveGoal(event) {
   const name = document.getElementById('goal-name-input').value.trim();
   const target = window.KasFlowDB.parseRupiah(document.getElementById('goal-target-input').value);
   const current = window.KasFlowDB.parseRupiah(document.getElementById('goal-current-input').value);
-  const deadline = document.getElementById('goal-deadline-input').value;
+  const dateEl = document.getElementById('targetDate') || document.getElementById('goal-deadline-input');
+  const targetDate = dateEl ? dateEl.value : '';
 
   if (!name || target <= 0) {
     showNotificationToast('Nama dan target nominal celengan wajib diisi!', 'error');
@@ -626,7 +632,8 @@ function handleSaveGoal(event) {
     name,
     targetAmount: target,
     currentAmount: current,
-    deadline
+    targetDate,
+    deadline: targetDate
   });
 
   closeGoalModal();
@@ -679,7 +686,7 @@ function handleDeleteGoal(id) {
 }
 
 /**
- * Render Goals List Cards
+ * Render Goals List Cards (with Daily Savings Simulation & Days Left Chip)
  */
 function renderGoals() {
   const container = document.getElementById('goals-list-container');
@@ -700,8 +707,27 @@ function renderGoals() {
   }
 
   container.innerHTML = goals.map(g => {
-    const plan = window.KasFlowDB.calculateSavingsPlan(g);
-    const isCompleted = g.currentAmount >= g.targetAmount;
+    const isCompleted = (g.currentAmount || 0) >= (g.targetAmount || 0);
+    const targetDateVal = g.targetDate || g.deadline;
+    const targetDate = targetDateVal ? new Date(targetDateVal) : null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let daysLeft = 0;
+    let dailyNeed = 0;
+    const remaining = Math.max(0, (g.targetAmount || 0) - (g.currentAmount || 0));
+
+    if (targetDate && targetDate > today) {
+      daysLeft = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+      dailyNeed = (daysLeft > 0 && remaining > 0) ? Math.ceil(remaining / daysLeft) : 0;
+    } else if (targetDate) {
+      daysLeft = 0;
+      dailyNeed = remaining;
+    }
+
+    const progressPercent = g.targetAmount > 0 
+      ? Math.min(100, Math.round(((g.currentAmount || 0) / g.targetAmount) * 100)) 
+      : 0;
 
     return `
       <div class="p-5 bg-white dark:bg-[#121215] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs flex flex-col justify-between transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90">
@@ -710,7 +736,7 @@ function renderGoals() {
             <div>
               <h3 class="text-base font-bold text-zinc-900 dark:text-white">${escapeHtml(g.name)}</h3>
               <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                Tenggat: <span class="font-medium text-zinc-700 dark:text-zinc-300">${g.deadline || '-'}</span> (${plan.remainingDays} hari lagi)
+                Tenggat: <span class="font-medium text-zinc-700 dark:text-zinc-300">${targetDateVal || '-'}</span>
               </div>
             </div>
             <button onclick="handleDeleteGoal('${g.id}')" class="text-zinc-400 hover:text-rose-500 p-1 transition" title="Hapus Target">
@@ -721,19 +747,28 @@ function renderGoals() {
           <div class="mt-4 flex items-baseline justify-between text-xs">
             <span class="text-zinc-500 dark:text-zinc-400">Terkumpul</span>
             <div class="text-right">
-              <span class="text-sm font-bold text-emerald-600 dark:text-emerald-400">${window.KasFlowDB.formatRupiah(g.currentAmount)}</span>
+              <span class="text-sm font-bold text-emerald-600 dark:text-emerald-400">${window.KasFlowDB.formatRupiah(g.currentAmount || 0)}</span>
               <span class="text-zinc-400 text-[11px]">/ ${window.KasFlowDB.formatRupiah(g.targetAmount)}</span>
             </div>
           </div>
 
           <!-- Progress Bar -->
           <div class="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-2 mt-2 overflow-hidden">
-            <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: ${plan.progressPercent}%"></div>
+            <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
           </div>
           <div class="flex justify-between items-center text-[11px] text-zinc-400 mt-1">
-            <span>${plan.progressPercent}% Tercapai</span>
-            <span>Sisa: ${window.KasFlowDB.formatRupiah(plan.remainingAmount)}</span>
+            <span>${progressPercent}% Tercapai</span>
+            <span>Sisa: ${window.KasFlowDB.formatRupiah(remaining)}</span>
           </div>
+
+          <!-- Chip Simulasi Harian Celengan Target (jika belum lunas) -->
+          ${!isCompleted ? `
+            <div class="mt-3">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                Sisa ${daysLeft} hari • Butuh ${window.KasFlowDB.formatRupiah(dailyNeed)} / hari
+              </span>
+            </div>
+          ` : ''}
         </div>
 
         <!-- Recommendation Banner & Action -->
@@ -745,8 +780,8 @@ function renderGoals() {
             </span>
           ` : `
             <div class="text-xs">
-              <div class="text-[10px] uppercase font-semibold text-zinc-400">Rekomendasi Nabung</div>
-              <div class="font-bold text-zinc-900 dark:text-white">${window.KasFlowDB.formatRupiah(plan.dailyRecommendation)} <span class="font-normal text-[10px] text-zinc-400">/ hari</span></div>
+              <div class="text-[10px] uppercase font-semibold text-zinc-400">Kebutuhan Nabung</div>
+              <div class="font-bold text-zinc-900 dark:text-white">${window.KasFlowDB.formatRupiah(dailyNeed)} <span class="font-normal text-[10px] text-zinc-400">/ hari</span></div>
             </div>
           `}
           <button onclick="openDepositModal('${g.id}', '${escapeHtml(g.name)}')" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition active:scale-95 shrink-0 flex items-center space-x-1">
@@ -763,7 +798,7 @@ function renderGoals() {
  * Backup Import JSON Handler
  */
 function triggerImportJSON() {
-  const input = document.getElementById('import-json-input');
+  const input = document.getElementById('importJsonInput') || document.getElementById('import-json-input');
   if (input) {
     input.value = '';
     input.click();
@@ -778,13 +813,26 @@ function handleImportJSONFile(event) {
   reader.onload = (e) => {
     try {
       const jsonContent = e.target.result;
+      const parsed = JSON.parse(jsonContent);
+
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('File bukan format JSON yang valid');
+      }
+
+      const dbCandidate = parsed.db || parsed;
+      // Validasi data JSON: wajib punya key minimal transactions atau budgets
+      if (!dbCandidate.transactions && !dbCandidate.budgets) {
+        throw new Error('Skema JSON tidak valid: wajib memiliki minimal key "transactions" atau "budgets"');
+      }
+
       if (confirm('PERINGATAN: Memulihkan backup akan menimpa data transaksi dan anggaran yang ada saat ini. Lanjutkan?')) {
         window.KasFlowDB.importBackupJSON(jsonContent);
         renderAll();
         showNotificationToast('Data cadangan JSON berhasil dipulihkan!', 'success');
       }
     } catch (err) {
-      showNotificationToast('Gagal memulihkan backup: ' + err.message, 'error');
+      console.error('[KasFlow Import Error]', err);
+      showNotificationToast('Gagal memulihkan backup: ' + (err.message || 'Error skema'), 'error');
     }
   };
   reader.readAsText(file);
@@ -957,7 +1005,7 @@ function renderTxRow(tx) {
 }
 
 /**
- * Render Budget Indicators with Modern 2-Column Grid
+ * Render Budget Indicators with Modern 2-Column Grid & Threshold Alerts (75% & 90%)
  */
 function renderBudgetIndicators() {
   const now = new Date();
@@ -977,14 +1025,14 @@ function renderBudgetIndicators() {
     overallLimit.textContent = `Pagu: ${window.KasFlowDB.formatRupiah(spending.monthlyLimit)}`;
 
     overallBar.className = 'h-2 rounded-full transition-all duration-500';
-    if (spending.overallPercentage > 90) {
+    if (spending.overallPercentage >= 90) {
       overallBar.classList.add('bg-rose-500');
       overallBadge.className = 'font-bold text-rose-600 dark:text-rose-400 animate-budget-alert';
     } else if (spending.overallPercentage >= 75) {
       overallBar.classList.add('bg-amber-500');
       overallBadge.className = 'font-bold text-amber-600 dark:text-amber-400';
     } else {
-      overallBar.classList.add('bg-brand-500');
+      overallBar.classList.add('bg-emerald-500');
       overallBadge.className = 'font-bold text-zinc-800 dark:text-zinc-200';
     }
   }
@@ -993,25 +1041,64 @@ function renderBudgetIndicators() {
   if (!catContainer) return;
 
   const catKeys = Object.keys(spending.categories);
+
+  // Render ringkas banner peringatan jika ada minimal 1 kategori tembus >= 75%
+  const warningBanner = document.getElementById('budget-warning-banner');
+  const alertCategories = catKeys.filter(cat => {
+    const item = spending.categories[cat];
+    const ratio = item.limit > 0 ? (item.spent / item.limit) : 0;
+    return ratio >= 0.75;
+  });
+
+  if (warningBanner) {
+    if (alertCategories.length > 0) {
+      const hasCritical = alertCategories.some(cat => {
+        const item = spending.categories[cat];
+        return (item.limit > 0 ? (item.spent / item.limit) : 0) >= 0.90;
+      });
+
+      warningBanner.classList.remove('hidden');
+      warningBanner.innerHTML = `
+        <div class="p-3 rounded-xl border ${hasCritical ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60 text-amber-800 dark:text-amber-300'} flex items-center space-x-2.5 text-xs">
+          <i class="ph-bold ${hasCritical ? 'ph-warning-circle text-rose-500' : 'ph-warning text-amber-500'} text-base shrink-0"></i>
+          <div class="min-w-0">
+            <span class="font-bold">${hasCritical ? 'Peringatan Anggaran Kritis (>90%):' : 'Waspada Anggaran (>75%):'}</span>
+            Kategori <b>${alertCategories.map(c => escapeHtml(c)).join(', ')}</b> mendekati batas pengeluaran bulan ini.
+          </div>
+        </div>
+      `;
+    } else {
+      warningBanner.classList.add('hidden');
+      warningBanner.innerHTML = '';
+    }
+  }
+
   catContainer.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
   catContainer.innerHTML = catKeys.map(cat => {
     const item = spending.categories[cat];
     const pct = Math.min(100, item.percentage);
     const meta = CATEGORY_ICONS[cat] || CATEGORY_ICONS['Lainnya'];
-    
+    const ratio = item.limit > 0 ? (item.spent / item.limit) : 0;
+
+    let cardBorder = 'border-zinc-200/80 dark:border-zinc-800';
     let badgeClass = 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20';
+    let badgeLabel = `${item.percentage}%`;
     let barColor = 'bg-emerald-500';
 
-    if (item.status === 'danger') {
-      badgeClass = 'text-rose-500 bg-rose-500/10 border-rose-500/20 animate-budget-alert';
+    if (ratio >= 0.90) {
+      cardBorder = 'border-rose-500 dark:border-rose-500/80';
+      badgeClass = 'text-rose-500 bg-rose-500/10 border-rose-500/30 animate-budget-alert';
+      badgeLabel = 'Kritis (>90%)';
       barColor = 'bg-rose-500';
-    } else if (item.status === 'warning') {
-      badgeClass = 'text-amber-500 bg-amber-500/10 border-amber-500/20';
+    } else if (ratio >= 0.75) {
+      cardBorder = 'border-amber-500 dark:border-amber-500/80';
+      badgeClass = 'text-amber-500 bg-amber-500/10 border-amber-500/30';
+      badgeLabel = 'Waspada (>75%)';
       barColor = 'bg-amber-500';
     }
 
     return `
-      <div class="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#121215] shadow-xs transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90 flex flex-col justify-between">
+      <div class="p-3.5 rounded-xl border ${cardBorder} bg-white dark:bg-[#121215] shadow-xs transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center space-x-2 min-w-0">
@@ -1021,7 +1108,7 @@ function renderBudgetIndicators() {
               <span class="font-semibold text-xs text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(cat)}</span>
             </div>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass} tabular-nums shrink-0">
-              ${item.percentage}%
+              ${badgeLabel}
             </span>
           </div>
 
@@ -1041,13 +1128,6 @@ function renderBudgetIndicators() {
             <span>Terpakai ${window.KasFlowDB.formatRupiah(item.spent)}</span>
             <span>Batas ${window.KasFlowDB.formatRupiah(item.limit)}</span>
           </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-          <span>${window.KasFlowDB.formatRupiah(item.spent)}</span>
-          <span>Batas: ${window.KasFlowDB.formatRupiah(item.limit)}</span>
         </div>
       </div>
     `;

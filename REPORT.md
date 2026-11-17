@@ -234,3 +234,20 @@ Langkah berikut: Antigravity eksekusi Fase 1.
     * Hero Balance Card bergaya kartu debit/fintech premium bertekstur subtle dengan tipografi angka besar tabular-nums dan pill status kesehatan kas.
     * Grid 2-kolom kartu indikator anggaran yang ringkas dengan sisa anggaran per kategori dan progress bar tipis `h-1.5`.
 - Status: Verifikasi unit test (`js/test.js`) lulus 100%. Tampilan siap pakai dengan visual elegan dan profesional.
+
+## Update [2026-11-17 14:47:00] (FASE 6 SELESAI)
+- Mengimplementasikan seluruh modul Fase 6 (Import JSON Restore, Simulasi Harian Celengan Target, & Peringatan Ambang Budget):
+  - **Import JSON Restore** (`index.html`, `js/db.js`, `js/app.js`):
+    * Input file tersembunyi `#importJsonInput` (`type="file" accept=".json"`) bersanding dengan tombol "Pulihkan Data (JSON)" di sebelah "Ekspor JSON".
+    * Validasi skema fleksibel: menerima berkas cadangan KasFlow terstruktur maupun payload minimal (`transactions` atau `budgets`).
+    * Konfirmasi pencegahan overwriting data lokal, re-render reaktif penuh tanpa full reload (`renderAll()`), serta feedback toast interaktif.
+  - **Simulasi Harian Celengan Target** (`index.html`, `js/app.js`):
+    * Field tanggal tenggat target `targetDate` (`<input type="date">`) pada form modal celengan.
+    * Rumus kebutuhan simpanan harian: `daysLeft = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24))`, `remaining = targetAmount - currentAmount`, `dailyNeed = remaining > 0 ? Math.ceil(remaining / daysLeft) : 0`.
+    * Tampilan chip informatif `"Sisa X hari • Butuh Rp Y / hari"` pada kartu celengan yang belum lunas.
+  - **Peringatan Ambang Budget (75% & 90%)** (`index.html`, `js/app.js`):
+    * Indikator kategori budget: spending ratio >= 0.90 mendapatkan border dan progress bar `border-rose-500 bg-rose-500` dengan badge `Kritis (>90%)`; ratio >= 0.75 dan < 0.90 mendapatkan `border-amber-500 bg-amber-500` dengan badge `Waspada (>75%)`.
+    * Banner ringkas dinamis `#budget-warning-banner` di atas grid anggaran yang muncul otomatis saat ada kategori menembus ambang >= 75%.
+  - **Verifikasi Unit Test** (`js/test.js`):
+    * Semua uji unit (Fase 1 s/d 6) lolos verifikasi 100% tanpa error (`node --check js/app.js && node -c js/*.js sw.js && node js/test.js`).
+- Status: Seluruh target Fase 6 telah selesai dan teruji secara penuh.

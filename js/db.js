@@ -574,15 +574,22 @@ function exportBackupJSON() {
 
 function importBackupJSON(jsonString) {
   try {
-    const data = JSON.parse(jsonString);
+    const data = (typeof jsonString === 'string') ? JSON.parse(jsonString) : jsonString;
     if (!data || typeof data !== 'object') throw new Error('Format JSON tidak valid');
 
     const dbToRestore = data.db || data;
-    if (!dbToRestore.transactions || !Array.isArray(dbToRestore.transactions)) {
-      throw new Error('Data transaksi tidak ditemukan dalam file backup');
+    if (!dbToRestore.transactions && !dbToRestore.budgets) {
+      throw new Error('Skema JSON tidak valid: wajib memiliki minimal key "transactions" atau "budgets"');
     }
 
-    saveDB(dbToRestore);
+    const currentDB = getDB();
+    const finalDB = {
+      settings: dbToRestore.settings || currentDB.settings || { currency: 'IDR', theme: 'dark' },
+      budgets: dbToRestore.budgets || currentDB.budgets || { monthlyLimit: 3000000, categories: {} },
+      transactions: Array.isArray(dbToRestore.transactions) ? dbToRestore.transactions : (currentDB.transactions || [])
+    };
+
+    saveDB(finalDB);
 
     if (data.goals && Array.isArray(data.goals)) {
       storageAdapter.setItem(GOALS_KEY, JSON.stringify(data.goals));

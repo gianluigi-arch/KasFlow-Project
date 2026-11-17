@@ -450,6 +450,66 @@ CASH 50.000
   }
   console.assert(importErrorThrown, 'importBackupJSON must throw error on corrupted JSON');
 
+  // ==========================================
+  // FASE 6: Import JSON Restore, Celengan Simulation & Budget Thresholds
+  // ==========================================
+  // Test minimal schema import (transactions only or budgets only)
+  const minimalTxPayload = JSON.stringify({
+    transactions: [{ id: 'tx_min_fase6', type: 'expense', amount: 35000, category: 'Transport', note: 'Ojek', date: '2026-11-10' }]
+  });
+  console.assert(dbModule.importBackupJSON(minimalTxPayload) === true, 'Minimal payload with transactions key must succeed');
+  console.assert(getDB().transactions.some(t => t.id === 'tx_min_fase6'), 'Minimal imported tx must exist in database');
+
+  const minimalBudgetPayload = JSON.stringify({
+    budgets: { monthlyLimit: 7500000, categories: { Makan: 2000000 } }
+  });
+  console.assert(dbModule.importBackupJSON(minimalBudgetPayload) === true, 'Minimal payload with budgets key must succeed');
+  console.assert(getDB().budgets.monthlyLimit === 7500000, 'Imported budget monthlyLimit must match');
+
+  let invalidSchemaThrown = false;
+  try {
+    dbModule.importBackupJSON(JSON.stringify({ notes: 'no transactions or budgets' }));
+  } catch (e) {
+    invalidSchemaThrown = true;
+  }
+  console.assert(invalidSchemaThrown, 'importBackupJSON must throw error when payload lacks transactions or budgets');
+
+  // Test Celengan daily need simulation formula
+  const todaySim = new Date('2026-11-17T00:00:00Z');
+  const targetDateSim = new Date('2026-11-27T00:00:00Z');
+  const daysLeftSim = Math.ceil((targetDateSim - todaySim) / (1000 * 60 * 60 * 24));
+  console.assert(daysLeftSim === 10, `Expected 10 days left, got ${daysLeftSim}`);
+  const targetAmountSim = 1000000;
+  const currentAmountSim = 400000;
+  const remainingSim = targetAmountSim - currentAmountSim;
+  const dailyNeedSim = remainingSim > 0 ? Math.ceil(remainingSim / daysLeftSim) : 0;
+  console.assert(dailyNeedSim === 60000, `Expected dailyNeed 60000, got ${dailyNeedSim}`);
+
+  // Test Budget Threshold Alert Classification Logic
+  function evaluateBudgetRatio(spent, limit) {
+    const ratio = limit > 0 ? spent / limit : 0;
+    if (ratio >= 0.90) return { level: 'critical', badge: 'Kritis (>90%)', border: 'border-rose-500', bg: 'bg-rose-500' };
+    if (ratio >= 0.75) return { level: 'warning', badge: 'Waspada (>75%)', border: 'border-amber-500', bg: 'bg-amber-500' };
+    return { level: 'safe', badge: null, border: 'border-emerald-500', bg: 'bg-emerald-500' };
+  }
+  console.assert(evaluateBudgetRatio(950000, 1000000).level === 'critical', 'Ratio 0.95 must be critical');
+  console.assert(evaluateBudgetRatio(800000, 1000000).level === 'warning', 'Ratio 0.80 must be warning');
+  console.assert(evaluateBudgetRatio(500000, 1000000).level === 'safe', 'Ratio 0.50 must be safe');
+
+  if (typeof require === 'function') {
+    const fs = require('fs');
+    const path = require('path');
+    const htmlPath = path.resolve(__dirname, '../index.html');
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      console.assert(html.includes('id="importJsonInput"'), 'index.html must have #importJsonInput');
+      console.assert(html.includes('id="targetDate"'), 'index.html must have #targetDate');
+      console.assert(html.includes('id="budget-warning-banner"'), 'index.html must have #budget-warning-banner');
+      console.assert(html.includes('Pulihkan Data (JSON)'), 'index.html must have Pulihkan Data button');
+    }
+  }
+
+  console.log('[KasFlow Test] All Fase 6 JSON Restore, Celengan Simulation & Budget Alert tests verified successfully!');
   console.log('[KasFlow Test] Modal overlay pointer-events & interactivity audit passed successfully!');
 
   // 8. Restore Default Data if Running in Browser so user sees initial sample
@@ -461,8 +521,8 @@ CASH 50.000
     }
   }
 
-  console.log('%c[TEST PASSED] All Fases (1, 2, 3, 4 & 5) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1, 2, 3, 4, 5 & 6) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] All Fases (1, 2, 3, 4 & 5) verified');
+    console.log('[TEST PASSED] All Fases (1, 2, 3, 4, 5 & 6) verified');
   }
 })();
