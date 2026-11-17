@@ -1,9 +1,4 @@
-/**
- * KasFlow Service Worker (Offline-ready)
- * Upgraded to kasflow-clean-db-v2 (Audit & absolute purge of auto-seed dummy cache)
- */
-
-const CACHE_NAME = 'kasflow-clean-db-v2';
+const CACHE_NAME = 'kasflow-network-first-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -16,51 +11,37 @@ const ASSETS_TO_CACHE = [
   './js/ocr.js',
   './js/analytics.js',
   './js/app.js',
-  './js/test.js',
   './icons/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[KasFlow SW] Pre-caching offline assets');
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key !== CACHE_NAME).map((key) => {
-        console.log('[KasFlow SW] Removing old cache:', key);
-        return caches.delete(key);
-      })
-    )).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
+// Network-First: Selalu ambil kode terbaru dari server/Vercel, cache hanya dipakai saat offline
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests
   if (event.request.method !== 'GET') return;
 
-  // Stale-while-revalidate strategy for local assets, network-first for external CDNs
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
