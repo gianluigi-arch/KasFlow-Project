@@ -1,3 +1,11 @@
+## Update [2026-11-17 13:17:15] (REVIEW)
+Dual-theme contrast beres di `index.html`.
+Body dan `#ambient-wallpaper` pakai `bg-zinc-50 dark:bg-[#050608]`. Teks light mode pakai `text-zinc-900`. Orbs & radial grid adaptif.
+Uji switch tema di `js/test.js` lolos validasi DOM dan Node.
+Semua target roadmap tuntas. Sistem stabil, siap pakai.
+
+---
+
 ## Update [2026-11-17 13:15:15] (REVIEW)
 Fase 5 selesai. Antigravity pasang dark mode obsidian default, wallpaper dot-grid, spotlight glow kursor/touch.
 

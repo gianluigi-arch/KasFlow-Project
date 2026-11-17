@@ -4,4 +4,4 @@
 - [x] Fase 4: Analitik Grafik, Celengan Target, Ekspor Data & Dark Mode
 - [x] Craftsmanship & UI/UX Overhaul: Fintech Obsidian Surfaces & Date Sync Bugfix
 - [x] Fase 5: Default Dark Mode Obsidian & Wallpaper Interaktif Tailwind
-- [ ] Stabilisasi: Perbaikan Dual-Theme Fallback (Light Mode Fix) & Final QA
+- [x] Stabilisasi: Perbaikan Dual-Theme Fallback (Light Mode Fix) & Final QA
