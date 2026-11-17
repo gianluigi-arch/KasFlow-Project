@@ -1,3 +1,12 @@
+## Update [2026-11-17 16:56:12] (BOSS_INTERRUPT)
+Owner minta polish visual 2 komponen:
+1. Status widget sidebar kiri bawah: teks kepotong karena layout sempit. Solusi: susun horizontal 1 baris titik hijau + teks truncate, deskripsi di bawah.
+2. Mini bar chart 7 hari: hari tanpa pengeluaran hilang, nominal kecil tenggelam, minim info detail. Solusi: tinggi proporsional min 10px untuk >0, garis tipis 3px untuk 0, tambah hover tooltip native/clean nominal Rupiah.
+
+Tindakan: masukkan ke ROADMAP, kirim prompt eksekusi ke Antigravity.
+
+---
+
 ## Update [2026-11-17 16:50:42] (REVIEW)
 Fase 9 True Linear Precision Dark selesai diperiksa.
 
