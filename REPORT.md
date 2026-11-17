@@ -1,3 +1,15 @@
+## Update [2026-11-17 14:17:34] (BOSS_INTERRUPT)
+Modal rusak. Posisi modal rekam suara di pojok kiri atas bukan tengah. Pasca tutup, halaman dashboard dan sidebar hang/tidak bisa klik (pointer-events terblokir overlay).
+
+Penyebab: bentrok CSS Tailwind `hidden` vs `flex` pada overlay `fixed inset-0`, serta wallpaper/backdrop menangkap event mouse.
+
+Rencana perbaikan:
+1. `css/custom.css`: pasang `.hidden { display: none !important; }`. Set `#wallpaper-layer` dan `#cursor-spotlight` ke `pointer-events: none !important; z-index: -10;`.
+2. `index.html`: standarisasi semua modal wrapper jadi `hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4`. Kotak dalam: `relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl`.
+3. `js/app.js`: refaktor open/close modal murni via class `.hidden`. Pasang event delegation pada `document` untuk navigasi, tombol trigger modal, tombol tutup, dan klik backdrop luar. Enforce `closeAllModals()` pada `init()`.
+
+---
+
 ## Update [2026-11-17 14:13:51] (REVIEW)
 Antigravity commit update `.gitignore` untuk `wait_for_brain.sh`.
 Audit repo: seluruh target ROADMAP (Fase 1 sampai Hotfix) selesai. Fitur Voice NLP, OCR Tesseract, Chart.js, ekspor CSV/JSON, celengan, dan dual theme berfungsi.

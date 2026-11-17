@@ -6,3 +6,4 @@
 - [x] Fase 5: Default Dark Mode Obsidian & Wallpaper Interaktif Tailwind
 - [x] Stabilisasi: Perbaikan Dual-Theme Fallback (Light Mode Fix) & Final QA
 - [x] Hotfix & Audit Interaktivitas: Verifikasi modal z-index, click handler, voice NLP, OCR, dan export
+- [ ] Urgent Hotfix: Overlay & Modal Blocking Fix (.hidden !important, Centering, pointer-events-none Wallpaper, Event Delegation)
