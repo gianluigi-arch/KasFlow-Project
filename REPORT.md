@@ -1,3 +1,10 @@
+## Update [2026-11-17 13:25:25] (BOSS_INTERRUPT)
+Owner lapor tombol dan fitur tidak bisa diklik.
+Penyebab umum: overlay canvas / background wallpaper interaktif memblokir pointer event (kurang `pointer-events-none` atau `z-index` nabrak), atau JS throw error sebelum attach event listeners.
+Rencana: audit z-index DOM, perbaiki pointer-events layer latar belakang, pastikan runtime JS bersih, uji klik semua tombol fitur.
+
+---
+
 ## Update [2026-11-17 13:24:40] (BOSS_INTERRUPT)
 Sistem aman. Tidak ada issue.
 Pesan Owner hanya sapaan ("oi kenapa"), bukan ide baru.
