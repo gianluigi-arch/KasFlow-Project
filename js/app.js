@@ -875,14 +875,34 @@ function handleImportJSONFile(event) {
 }
 
 /**
- * Reset Data to Default
+ * Clear All Data to Clean Zero
+ */
+function handleClearAllData() {
+  if (confirm('PERINGATAN: Semua data transaksi dan celengan akan dihapus bersih (saldo Rp 0). Lanjutkan?')) {
+    window.KasFlowDB.clearAllData();
+    renderAll();
+    closeAllModals();
+    showNotificationToast('Semua data berhasil dibersihkan. Memulai dari Rp 0.', 'info');
+  }
+}
+
+/**
+ * Seed Demo Data Package
+ */
+function handleSeedDemoData() {
+  if (confirm('Timpa data saat ini dengan paket transaksi demo KasFlow?')) {
+    window.KasFlowDB.seedDemoData();
+    renderAll();
+    closeAllModals();
+    showNotificationToast('Data contoh (mode demo) berhasil dimuat.', 'success');
+  }
+}
+
+/**
+ * Reset Data to Default / Clean
  */
 function handleResetData() {
-  if (confirm('PERINGATAN: Semua data transaksi akan direset ke setelan awal. Lanjutkan?')) {
-    window.KasFlowDB.saveDB(window.KasFlowDB.DEFAULT_DB);
-    renderAll();
-    showNotificationToast('Database berhasil direset ke setelan awal.', 'info');
-  }
+  handleClearAllData();
 }
 
 /**
@@ -1069,6 +1089,21 @@ function renderMiniActivity() {
 }
 
 /**
+ * Render standard empty state element for transactions
+ */
+function renderEmptyTransactions() {
+  return `
+    <div class="py-10 px-4 text-center">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-center text-zinc-400">
+        <i class="ph-bold ph-wallet text-2xl"></i>
+      </div>
+      <h4 class="text-sm font-semibold text-zinc-200">Belum Ada Catatan Transaksi</h4>
+      <p class="text-xs text-zinc-400 mt-1 max-w-xs mx-auto">Ketuk tombol + di bawah untuk mencatat pemasukan atau pengeluaran pertama Anda.</p>
+    </div>
+  `;
+}
+
+/**
  * Render Recent Transactions on Dashboard
  */
 function renderRecentTransactions() {
@@ -1076,16 +1111,10 @@ function renderRecentTransactions() {
   if (!container) return;
 
   const db = window.KasFlowDB.getDB();
-  const txs = db.transactions.slice(0, 5);
+  const txs = db.transactions ? db.transactions.slice(0, 5) : [];
 
   if (txs.length === 0) {
-    container.innerHTML = `
-      <div class="py-10 text-center text-zinc-400 dark:text-zinc-500">
-        <i class="ph-bold ph-receipt text-3xl mb-2 inline-block"></i>
-        <p class="text-xs">Belum ada transaksi di bulan ini.</p>
-        <button onclick="openTxModal()" class="mt-2 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Catat Sekarang</button>
-      </div>
-    `;
+    container.innerHTML = renderEmptyTransactions();
     return;
   }
 
@@ -1100,19 +1129,14 @@ function renderTransactionsList() {
   if (!container) return;
 
   const db = window.KasFlowDB.getDB();
-  let txs = db.transactions;
+  let txs = db.transactions || [];
 
   if (currentFilter !== 'all') {
     txs = txs.filter(t => t.type === currentFilter);
   }
 
   if (txs.length === 0) {
-    container.innerHTML = `
-      <div class="py-12 text-center text-zinc-400 dark:text-zinc-500">
-        <i class="ph-bold ph-receipt text-4xl mb-2 inline-block"></i>
-        <p class="text-sm">Tidak ada transaksi ditemukan.</p>
-      </div>
-    `;
+    container.innerHTML = renderEmptyTransactions();
     return;
   }
 
@@ -1133,24 +1157,24 @@ function renderTxRow(tx) {
 
   return `
     <div class="py-2.5 flex items-center justify-between group hover:bg-white/[0.03] rounded-xl px-2 -mx-2 transition">
-      <div class="flex items-center space-x-3 min-w-0">
+      <div class="flex items-center space-x-3 min-w-0 flex-1">
         <div class="w-8 h-8 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center shrink-0 border border-white/[0.08] shadow-xs">
           <i class="ph-bold ${meta.icon} text-base"></i>
         </div>
-        <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-semibold text-zinc-100 truncate">${escapeHtml(tx.note || tx.category)}</div>
-          <div class="flex items-center space-x-2 text-[11px] text-zinc-400">
-            <span>${escapeHtml(tx.category)}</span>
-            <span class="text-zinc-600">•</span>
-            <span class="font-mono text-zinc-500 tabular-nums">${tx.date || '-'}</span>
+        <div class="min-w-0 flex-1">
+          <div class="truncate block max-w-full font-medium text-xs sm:text-sm text-zinc-100">${escapeHtml(tx.note || tx.category)}</div>
+          <div class="truncate text-xs text-zinc-400 flex items-center space-x-1.5 mt-0.5">
+            <span class="inline-block truncate">${escapeHtml(tx.category)}</span>
+            <span class="text-zinc-600 shrink-0">•</span>
+            <span class="font-mono text-zinc-500 tabular-nums shrink-0">${tx.date || '-'}</span>
           </div>
         </div>
       </div>
-      <div class="flex items-center space-x-2.5 shrink-0 ml-2">
-        <div class="text-right">
-          <div class="text-xs sm:text-sm font-semibold tabular-nums font-mono ${amountColor}">${sign} ${formattedAmount}</div>
+      <div class="flex items-center space-x-2.5 shrink-0 ml-3 text-right">
+        <div class="shrink-0 text-right font-mono font-semibold">
+          <div class="text-xs sm:text-sm tabular-nums ${amountColor}">${sign} ${formattedAmount}</div>
         </div>
-        <button onclick="handleDeleteTx('${tx.id}')" class="p-1 text-zinc-500 hover:text-rose-400 rounded-lg hover:bg-rose-950/40 transition opacity-0 group-hover:opacity-100 focus:opacity-100" title="Hapus">
+        <button onclick="handleDeleteTx('${tx.id}')" class="p-1 text-zinc-500 hover:text-rose-400 rounded-lg hover:bg-rose-950/40 transition opacity-0 group-hover:opacity-100 focus:opacity-100 shrink-0" title="Hapus">
           <i class="ph-bold ph-trash text-sm"></i>
         </button>
       </div>
@@ -1381,6 +1405,8 @@ if (typeof window !== 'undefined') {
   window.handleSaveTx = handleSaveTx;
   window.handleDeleteTx = handleDeleteTx;
   window.handleResetData = handleResetData;
+  window.handleClearAllData = handleClearAllData;
+  window.handleSeedDemoData = handleSeedDemoData;
   window.triggerScanReceipt = triggerScanReceipt;
   window.handleReceiptFileSelected = handleReceiptFileSelected;
   window.cancelReceiptScan = cancelReceiptScan;

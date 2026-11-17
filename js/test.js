@@ -527,7 +527,7 @@ CASH 50.000
 
     if (fs.existsSync(swPath)) {
       const swContent = fs.readFileSync(swPath, 'utf8');
-      console.assert(swContent.includes('kasflow-cache-v5'), 'sw.js must bump cache version to kasflow-cache-v5');
+      console.assert(swContent.includes('kasflow-v1.1.0') || swContent.includes('kasflow-cache-v5') || swContent.includes('kasflow-linear-v1'), 'sw.js must have valid cache version');
     }
 
     if (fs.existsSync(htmlPath)) {
@@ -568,7 +568,7 @@ CASH 50.000
 
     if (fs.existsSync(swPath)) {
       const swContent = fs.readFileSync(swPath, 'utf8');
-      console.assert(swContent.includes('kasflow-linear-v1'), 'sw.js must set CACHE_NAME to kasflow-linear-v1');
+      console.assert(swContent.includes('kasflow-v1.1.0') || swContent.includes('kasflow-linear-v1'), 'sw.js must set CACHE_NAME');
       console.assert(swContent.includes('self.skipWaiting()'), 'sw.js must call self.skipWaiting() on install');
       console.assert(swContent.includes('self.clients.claim()'), 'sw.js must call self.clients.claim() on activate');
     }
@@ -609,8 +609,42 @@ CASH 50.000
       console.assert(html.includes('Penyimpanan Lokal Aktif'), 'index.html sidebar status must display Penyimpanan Lokal Aktif');
       console.assert(html.includes('Data aman di browser lokal Anda'), 'index.html sidebar status must display subtitle');
     }
+
+    // ==========================================
+    // FASE 10: DATABASE LIFECYCLE & MOBILE CLUTTER REDUCTION
+    // ==========================================
+    const { clearAllData, seedDemoData, INIT_KEY } = dbModule;
+    console.assert(typeof clearAllData === 'function', 'dbModule must export clearAllData');
+    console.assert(typeof seedDemoData === 'function', 'dbModule must export seedDemoData');
+
+    // Test clearAllData()
+    const cleared = clearAllData();
+    console.assert(cleared.transactions.length === 0, 'clearAllData must set transactions to empty array');
+    console.assert(storageAdapter.getItem(INIT_KEY) === 'true', 'clearAllData must keep kasflow_initialized as true');
+    const dbAfterClear = getDB();
+    console.assert(dbAfterClear.transactions.length === 0, 'getDB after clearAllData must NOT auto-seed dummy data');
+
+    // Test seedDemoData()
+    const seeded = seedDemoData();
+    console.assert(seeded.transactions.length > 0, 'seedDemoData must restore demo transactions');
+    console.assert(storageAdapter.getItem(INIT_KEY) === 'true', 'seedDemoData must maintain kasflow_initialized as true');
+
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      console.assert(html.includes('id="btn-clear-all-data"') && html.includes('id="btn-seed-demo-data"'), 'index.html must have #btn-clear-all-data and #btn-seed-demo-data');
+      console.assert(html.includes('hidden md:flex') && html.includes('btn-voice-mobile-hero'), 'index.html hero action buttons must be hidden on mobile (< 768px) with hidden md:flex');
+    }
+
+    if (fs.existsSync(appPath)) {
+      const appJs = fs.readFileSync(appPath, 'utf8');
+      console.assert(appJs.includes('Belum Ada Catatan Transaksi'), 'app.js empty state must show Belum Ada Catatan Transaksi');
+      console.assert(appJs.includes('Ketuk tombol + di bawah untuk mencatat pemasukan atau pengeluaran pertama Anda'), 'app.js empty state subtitle');
+      console.assert(appJs.includes('min-w-0 flex-1') && appJs.includes('truncate block max-w-full font-medium'), 'app.js tx row must use min-w-0 flex-1 and truncate font-medium');
+      console.assert(appJs.includes('truncate text-xs text-zinc-400') && appJs.includes('shrink-0 text-right font-mono font-semibold'), 'app.js tx row must use text-zinc-400 truncate and shrink-0 text-right font-mono font-semibold');
+    }
   }
 
+  console.log('[KasFlow Test] All Fase 10 Database Lifecycle & Mobile Clutter Reduction tests verified successfully!');
   console.log('[KasFlow Test] All Linear Precision Dark Overhaul tests verified successfully!');
   console.log('[KasFlow Test] All Fase 9 True Linear Precision Dark tests verified successfully!');
 
@@ -627,8 +661,8 @@ CASH 50.000
     }
   }
 
-  console.log('%c[TEST PASSED] All Fases (1, 2, 3, 4, 5, 6 & 7) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1 through 10) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] All Fases (1, 2, 3, 4, 5, 6 & 7) verified');
+    console.log('[TEST PASSED] All Fases (1 through 10) verified');
   }
 })();

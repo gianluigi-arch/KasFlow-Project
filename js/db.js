@@ -5,6 +5,7 @@
 
 const STORAGE_KEY = 'kasflow_db_v1';
 const GOALS_KEY = 'kasflow_goals';
+const INIT_KEY = 'kasflow_initialized';
 
 // Helper to get active year and month (e.g. '2026-11')
 function getActiveYearMonth() {
@@ -14,7 +15,27 @@ function getActiveYearMonth() {
 
 const currentYM = getActiveYearMonth();
 
-// Default initial database schema with synchronized active month dates
+// Clean empty database schema
+const EMPTY_DB = {
+  settings: {
+    currency: 'IDR',
+    theme: 'dark'
+  },
+  budgets: {
+    monthlyLimit: 5000000,
+    categories: {
+      'Makan': 1500000,
+      'Belanja Harian': 1000000,
+      'Tagihan & Kuota': 500000,
+      'Transportasi': 500000,
+      'Pendidikan/Anak': 500000,
+      'Lainnya': 1000000
+    }
+  },
+  transactions: []
+};
+
+// Default initial database schema with synchronized active month dates (Demo Package)
 const DEFAULT_DB = {
   settings: {
     currency: 'IDR',
@@ -148,20 +169,86 @@ function parseRupiah(str) {
 }
 
 /**
+ * Initialize Database Lifecycle
+ * Uses 'kasflow_initialized' key to ensure auto-seeding only occurs upon first install,
+ * preventing unwanted auto-seed when transactions array is legitimately empty.
+ */
+function initDB() {
+  const isInitialized = storageAdapter.getItem(INIT_KEY) === 'true';
+  if (!isInitialized) {
+    seedInitialData();
+  }
+}
+
+/**
+ * Seed initial demo data (First install or manual demo restore)
+ */
+function seedInitialData() {
+  const demoDB = JSON.parse(JSON.stringify(DEFAULT_DB));
+  saveDB(demoDB);
+  storageAdapter.setItem(GOALS_KEY, JSON.stringify(DEFAULT_GOALS));
+  storageAdapter.setItem(INIT_KEY, 'true');
+  return demoDB;
+}
+
+/**
+ * Seed demo data package (explicit user trigger from Settings)
+ */
+function seedDemoData() {
+  return seedInitialData();
+}
+
+/**
+ * Clear all transaction and goal data to start clean from Rp 0
+ * Resets transactions = [], goals = [], keeps budget limits at clean defaults,
+ * preserves kasflow_initialized = 'true' without injecting dummy records.
+ */
+function clearAllData() {
+  const cleanDB = {
+    settings: {
+      currency: 'IDR',
+      theme: (storageAdapter.getItem('kasflow_theme') === 'light') ? 'light' : 'dark'
+    },
+    budgets: {
+      monthlyLimit: 5000000,
+      categories: {
+        'Makan': 1500000,
+        'Belanja Harian': 1000000,
+        'Tagihan & Kuota': 500000,
+        'Transportasi': 500000,
+        'Pendidikan/Anak': 500000,
+        'Lainnya': 1000000
+      }
+    },
+    transactions: []
+  };
+
+  saveDB(cleanDB);
+  storageAdapter.setItem(GOALS_KEY, JSON.stringify([]));
+  storageAdapter.setItem(INIT_KEY, 'true');
+  return cleanDB;
+}
+
+/**
  * Retrieve database object and auto-sync legacy seed dates to current month
  */
 function getDB() {
   try {
     const raw = storageAdapter.getItem(STORAGE_KEY);
     if (!raw) {
-      saveDB(DEFAULT_DB);
-      return JSON.parse(JSON.stringify(DEFAULT_DB));
+      const isInitialized = storageAdapter.getItem(INIT_KEY) === 'true';
+      if (!isInitialized) {
+        return seedInitialData();
+      } else {
+        saveDB(EMPTY_DB);
+        return JSON.parse(JSON.stringify(EMPTY_DB));
+      }
     }
     const data = JSON.parse(raw);
-    if (!data.settings) data.settings = { ...DEFAULT_DB.settings };
-    if (!data.budgets) data.budgets = { ...DEFAULT_DB.budgets };
-    if (!data.budgets.categories) data.budgets.categories = { ...DEFAULT_DB.budgets.categories };
-    if (!Array.isArray(data.transactions)) data.transactions = [...DEFAULT_DB.transactions];
+    if (!data.settings) data.settings = { ...EMPTY_DB.settings };
+    if (!data.budgets) data.budgets = { ...EMPTY_DB.budgets };
+    if (!data.budgets.categories) data.budgets.categories = { ...EMPTY_DB.budgets.categories };
+    if (!Array.isArray(data.transactions)) data.transactions = [];
 
     // Auto-fix legacy sample dates (e.g. '2025-05-01') to active current month
     let modified = false;
@@ -178,9 +265,9 @@ function getDB() {
 
     return data;
   } catch (err) {
-    console.error('[KasFlow DB] Parse error, restoring default:', err);
-    saveDB(DEFAULT_DB);
-    return JSON.parse(JSON.stringify(DEFAULT_DB));
+    console.error('[KasFlow DB] Parse error, restoring clean empty DB:', err);
+    saveDB(EMPTY_DB);
+    return JSON.parse(JSON.stringify(EMPTY_DB));
   }
 }
 
@@ -357,8 +444,13 @@ function getGoals() {
   try {
     const raw = storageAdapter.getItem(GOALS_KEY);
     if (!raw) {
-      storageAdapter.setItem(GOALS_KEY, JSON.stringify(DEFAULT_GOALS));
-      return JSON.parse(JSON.stringify(DEFAULT_GOALS));
+      const isInitialized = storageAdapter.getItem(INIT_KEY) === 'true';
+      if (!isInitialized) {
+        storageAdapter.setItem(GOALS_KEY, JSON.stringify(DEFAULT_GOALS));
+        return JSON.parse(JSON.stringify(DEFAULT_GOALS));
+      }
+      storageAdapter.setItem(GOALS_KEY, JSON.stringify([]));
+      return [];
     }
     const goals = JSON.parse(raw);
     return Array.isArray(goals) ? goals : [];
@@ -601,13 +693,22 @@ function importBackupJSON(jsonString) {
   }
 }
 
+// Auto-initialize DB on module load if needed
+initDB();
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     STORAGE_KEY,
     GOALS_KEY,
+    INIT_KEY,
     DEFAULT_DB,
     DEFAULT_GOALS,
+    EMPTY_DB,
     storageAdapter,
+    initDB,
+    seedInitialData,
+    seedDemoData,
+    clearAllData,
     formatRupiah,
     parseRupiah,
     getDB,
@@ -636,9 +737,15 @@ if (typeof window !== 'undefined') {
   window.KasFlowDB = {
     STORAGE_KEY,
     GOALS_KEY,
+    INIT_KEY,
     DEFAULT_DB,
     DEFAULT_GOALS,
+    EMPTY_DB,
     storageAdapter,
+    initDB,
+    seedInitialData,
+    seedDemoData,
+    clearAllData,
     formatRupiah,
     parseRupiah,
     getDB,
@@ -661,4 +768,5 @@ if (typeof window !== 'undefined') {
     exportBackupJSON,
     importBackupJSON
   };
+  window.DB = window.KasFlowDB;
 }

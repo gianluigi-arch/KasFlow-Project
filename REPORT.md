@@ -1,3 +1,23 @@
+## Update [2026-11-17 17:29:45] (FASE 10 SELESAI: DB LIFECYCLE & MOBILE CLUTTER REDUCTION)
+Antigravity telah menyelesaikan seluruh implementasi Fase 10:
+1. Database Lifecycle & Anti Auto-Seed (`js/db.js`):
+   - Kunci persistensi `kasflow_initialized` di `localStorage` memastikan auto-seed hanya berjalan saat instalasi pertama kali.
+   - Pengecekan paksa auto-seed saat `transactions.length === 0` dihapus. Status database kosong `transactions = []` kini sah dan dipertahankan saat reload.
+   - Fungsi `DB.clearAllData()`: mengosongkan seluruh transaksi dan celengan, mereset batas anggaran ke default bersih, menyimpan ke `localStorage` dengan `kasflow_initialized: 'true'`.
+   - Fungsi `DB.seedDemoData()`: paket transaksi demo lengkap untuk pengguna yang ingin menguji aplikasi.
+2. Empty State & Pengaturan Zona Bahaya (`js/app.js`, `index.html`):
+   - Empty state presisi ditampilkan saat transaksi kosong: Ikon dompet `ph-wallet`, judul "Belum Ada Catatan Transaksi", dan subjudul "Ketuk tombol + di bawah untuk mencatat pemasukan atau pengeluaran pertama Anda." Saldo total rapi di Rp 0 tanpa error.
+   - Di Zona Bahaya Setelan: Disediakan tombol utama merah `Hapus Semua Data (Mulai dari Rp 0)` dan tombol sekunder berbingkai halus `Isi Data Contoh (Mode Demo)` lengkap dengan konfirmasi dialog.
+3. Reduksi Slop & Duplikasi Tombol Mobile (`index.html`, `js/app.js`):
+   - Kontainer 3 tombol aksi di Hero Card Saldo diberi kelas `hidden md:flex`, sehingga disembunyikan di HP (< 768px) untuk mencegah duplikasi dan memusatkan kontrol jempol pada Center FAB Bottom Bar.
+   - Baris item mutasi transaksi diperketat: wrapper judul memakai `min-w-0 flex-1`, nama transaksi `truncate block max-w-full font-medium`, meta `truncate text-xs text-zinc-400`, dan nominal sisi kanan `shrink-0 text-right font-mono font-semibold` sehingga tampilan tabel selalu presisi 2 baris tanpa text wrapping rusak.
+4. Cache Busting (`sw.js`):
+   - Cache dinaikkan ke `kasflow-v1.1.0` dengan `skipWaiting()` dan `clients.claim()` aktif.
+5. Verifikasi:
+   - Seluruh test suite (Fase 1 sampai 10) lolos 100% tanpa error via `node --check js/app.js && node -c js/*.js sw.js && node js/test.js`.
+
+---
+
 ## Update [2026-11-17 17:22:17] (BOSS_INTERRUPT)
 Owner beri instruksi kritis. Auto-seed paksa data dummy saat array transaksi kosong bikin frustrasi. Duplikasi tombol di mobile hero bikin sesak.
 

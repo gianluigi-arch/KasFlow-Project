@@ -1,9 +1,9 @@
 /**
  * KasFlow Service Worker (Offline-ready)
- * Upgraded from previous cache versions including kasflow-cache-v5
+ * Upgraded to kasflow-v1.1.0 (Database lifecycle, clean reset, and mobile clutter reduction)
  */
 
-const CACHE_NAME = 'kasflow-linear-v1';
+const CACHE_NAME = 'kasflow-v1.1.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
