@@ -26,3 +26,8 @@
   - [x] Sinkronisasi otomatis tanggal transaksi bawaan ke bulan aktif
   - [x] Left sidebar desktop layout + floating mobile bar
   - [x] Hero debit card visual + 2-col budget grid
+- [ ] Fase 5: Default Dark Mode Obsidian & Wallpaper Interaktif Tailwind
+  - [ ] Set dark mode default (`localStorage.theme !== 'light'`) & audit modal/input
+  - [ ] Pasang wallpaper fixed `#050608` dengan dot-grid & dual blur orb
+  - [ ] Spotlight reaktif kursor (desktop) & sentuhan (mobile)
+  - [ ] Efek hover glow emerald di setiap kartu dashboard

@@ -1,3 +1,14 @@
+## Update [2026-11-17 13:02:47] (BOSS_INTERRUPT)
+Owner minta aktifkan tema gelap default dan wallpaper interaktif Tailwind.
+Rencana kerja:
+1. Paksa tema gelap jadi default (`localStorage.theme !== 'light'`).
+2. Pasang wallpaper fixed: dot-grid gradient, dual blur orb, kursor spotlight.
+3. Event listener mousemove/touchmove gerakkan spotlight via `translate3d`.
+4. Beri hover glow kartu dashboard (`hover:border-emerald-500/30`).
+5. Audit modal dan input agar tidak bocor putih saat mode gelap.
+
+---
+
 ## Update [2026-11-13 18:14:51] (REVIEW)
 Antigravity selesai rombak UI/UX fintech modern obsidian.
 Hasil audit:
