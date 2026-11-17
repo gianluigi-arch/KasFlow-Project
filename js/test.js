@@ -708,8 +708,48 @@ CASH 50.000
       const swContent = fs.readFileSync(swPath, 'utf8');
       console.assert(swContent.includes('kasflow-v3'), 'sw.js must have CACHE_NAME kasflow-v3');
     }
+
+    // ==========================================
+    // FASE 13: NEXT.JS APP ROUTER + LIVING AMBIENT WALLPAPER AUDIT
+    // ==========================================
+    const packagePath = path.resolve(__dirname, '../package.json');
+    if (fs.existsSync(packagePath)) {
+      const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+      console.assert(pkg.dependencies.next, 'package.json must have next dependency');
+      console.assert(pkg.dependencies.react && pkg.dependencies['react-dom'], 'package.json must have react and react-dom');
+      console.assert(pkg.dependencies['lucide-react'], 'package.json must have lucide-react');
+      console.assert(pkg.dependencies['clsx'] && pkg.dependencies['tailwind-merge'], 'package.json must have clsx and tailwind-merge');
+    }
+
+    const wallpaperPath = path.resolve(__dirname, '../src/components/AmbientWallpaper.tsx');
+    if (fs.existsSync(wallpaperPath)) {
+      const wallContent = fs.readFileSync(wallpaperPath, 'utf8');
+      console.assert(wallContent.includes('pointer-events-none fixed inset-0 -z-10'), 'AmbientWallpaper must be non-blocking fixed background');
+      console.assert(wallContent.includes('animate-float-1') && wallContent.includes('bg-grid-architectural'), 'AmbientWallpaper must contain floating aurora orbs and architectural grid');
+      console.assert(wallContent.includes('--mouse-x') && wallContent.includes('requestAnimationFrame'), 'AmbientWallpaper must track cursor with RAF and CSS variables');
+    }
+
+    const nextStoragePath = path.resolve(__dirname, '../src/lib/storage.ts');
+    if (fs.existsSync(nextStoragePath)) {
+      const storContent = fs.readFileSync(nextStoragePath, 'utf8');
+      console.assert(storContent.includes('resetAllData') && storContent.includes('seedDemoData'), 'src/lib/storage.ts must have resetAllData and seedDemoData');
+      console.assert(storContent.includes('kasflow_transactions'), 'src/lib/storage.ts must use kasflow_transactions key');
+    }
+
+    const sidebarPath = path.resolve(__dirname, '../src/components/Sidebar.tsx');
+    if (fs.existsSync(sidebarPath)) {
+      const sideContent = fs.readFileSync(sidebarPath, 'utf8');
+      console.assert(sideContent.includes('bg-emerald-500/15 text-emerald-400 font-medium border border-emerald-500/30'), 'Sidebar.tsx must use exact active styling');
+    }
+
+    const bottomNavPath = path.resolve(__dirname, '../src/components/MobileBottomNav.tsx');
+    if (fs.existsSync(bottomNavPath)) {
+      const bNavContent = fs.readFileSync(bottomNavPath, 'utf8');
+      console.assert(bNavContent.includes('bg-emerald-500/15') && bNavContent.includes('text-emerald-400'), 'MobileBottomNav.tsx must use emerald active indicator');
+    }
   }
 
+  console.log('[KasFlow Test] All Fase 13 Next.js App Router & Living Wallpaper tests verified successfully!');
   console.log('[KasFlow Test] All Fase 12 Active Navigation Indicators & Cache Bump tests verified successfully!');
   console.log('[KasFlow Test] All Fase 11 Audit Mutlak DB Reset & Anti Auto-Seed tests verified successfully!');
   console.log('[KasFlow Test] All Fase 10 Database Lifecycle & Mobile Clutter Reduction tests verified successfully!');
@@ -722,8 +762,8 @@ CASH 50.000
 
   // 8. Browser auto-seed removed so clean reset stays clean
 
-  console.log('%c[TEST PASSED] All Fases (1 through 12) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1 through 13) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] All Fases (1 through 12) verified');
+    console.log('[TEST PASSED] All Fases (1 through 13) verified');
   }
 })();

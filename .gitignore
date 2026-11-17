@@ -1,3 +1,9 @@
 ai_brain.py
 __pycache__/
 wait_for_brain.sh
+node_modules/
+.next/
+out/
+build/
+.vercel
+*.tsbuildinfo

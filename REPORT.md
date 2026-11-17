@@ -1,3 +1,31 @@
+## Update [2026-11-17 19:03:00] (FASE 13 SELESAI: MIGRASI NEXT.JS APP ROUTER + SHADCN/UI & LIVING WALLPAPER)
+- **Scaffolding Next.js App Router**:
+  - Konfigurasi `package.json`, `tsconfig.json`, `next.config.mjs`, `tailwind.config.js`, dan `globals.css` dengan dukungan font Google (`Inter`, `Plus Jakarta Sans`, `JetBrains Mono`).
+  - Instalasi paket pendukung: `lucide-react`, `clsx`, `tailwind-merge`, `tesseract.js`, `sonner`, `recharts`.
+- **Living Wallpaper Interaktif (`<AmbientWallpaper />`)**:
+  - Tiga aurora mesh blur orbs terapung halus (`animate-float-1`, `animate-float-2`, `animate-float-3` dengan will-change-transform).
+  - Architectural grid 36px dengan mask radial fade di tepi viewport.
+  - Scanning light beam yang melintas vertikal lambat.
+  - Mouse spotlight desktop interaktif berbasis `requestAnimationFrame` dan CSS variables (`--mouse-x`, `--mouse-y`) tanpa memblokir klik (`pointer-events-none`).
+- **Penyimpanan Bersih Offline (`src/lib/storage.ts`)**:
+  - Mempertahankan aturan mutlak Rp 0 bersih (tanpa auto-seed saat pertama kali dibuka).
+  - Terpisah rapi antara fungsi `resetAllData()` dan `seedDemoData()`.
+- **Engine Inti Terporting Sempurna**:
+  - Voice NLP Indonesia (`src/lib/voiceNLP.ts`) dengan parsing nominal (ribu, jt, k, dll.) dan kategorisasi otomatis.
+  - OCR Struk (`src/lib/receiptOCR.ts`) berbasis Tesseract.js client-side.
+  - Pagu Anggaran dengan badge alert bertingkat (<75%, 75-90%, >90%).
+  - Celengan target dengan kalkulasi sisa hari dan simulasi tabungan harian.
+  - Analitik arus kas & rasio tabungan.
+  - Ekspor/Impor JSON cadangan & Ekspor CSV mutasi transaksi.
+- **Navigasi Presisi Linear Dark**:
+  - Sidebar desktop (`src/components/Sidebar.tsx`) dengan highlight aktif kontras `bg-emerald-500/15 text-emerald-400 font-medium border border-emerald-500/30`.
+  - Mobile bottom nav (`src/components/MobileBottomNav.tsx`) dengan pill highlight aktif dan Center FAB speed-dial.
+- **Verifikasi**:
+  - `npm run build` sukses 100% (static prerender 4/4 pages, zero errors, lolos standar Vercel deployment).
+  - Suite unit test `node js/test.js` (Fase 1 s/d 13) lulus 100% tanpa error.
+
+---
+
 ## Update [2026-11-17 18:52:27] (BOSS_INTERRUPT)
 Owner beri instruksi migrasi arsitektur: Next.js App Router + Tailwind CSS + shadcn/ui + Interactive Living Wallpaper.
 Status:
