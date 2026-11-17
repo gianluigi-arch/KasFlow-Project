@@ -101,15 +101,23 @@
   }
 
   function updateListeningUI(listening) {
-    const overlay = document.getElementById('voice-overlay') || document.getElementById('voice-modal');
+    const overlay = document.getElementById('voice-overlay') || document.getElementById('voice-modal') || document.getElementById('modal-voice');
     if (!overlay) return;
 
     if (listening) {
-      overlay.classList.remove('hidden', 'pointer-events-none');
-      overlay.classList.add('flex', 'pointer-events-auto');
+      if (typeof window.openModal === 'function') {
+        window.openModal(overlay.id || 'voice-overlay');
+      } else {
+        overlay.classList.remove('hidden', 'pointer-events-none');
+        overlay.classList.add('flex', 'pointer-events-auto');
+      }
     } else {
-      overlay.classList.add('hidden', 'pointer-events-none');
-      overlay.classList.remove('flex', 'pointer-events-auto');
+      if (typeof window.closeModal === 'function') {
+        window.closeModal(overlay.id || 'voice-overlay');
+      } else {
+        overlay.classList.add('hidden', 'pointer-events-none');
+        overlay.classList.remove('flex', 'pointer-events-auto');
+      }
     }
   }
 

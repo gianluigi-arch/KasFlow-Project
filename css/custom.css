@@ -22,9 +22,15 @@ body {
 /* Modal & Hidden Visibility Safeguard */
 .hidden,
 [id$="-modal"].hidden,
-[id$="-overlay"].hidden {
+[id$="-overlay"].hidden,
+[id^="modal-"].hidden {
   display: none !important;
   pointer-events: none !important;
+}
+
+#wallpaper-layer, #cursor-spotlight, .ambient-glow, #ambient-wallpaper, #interactive-spotlight {
+  pointer-events: none !important;
+  z-index: -10 !important;
 }
 
 /* Custom scrollbars */
@@ -147,3 +153,13 @@ html.dark ::-webkit-scrollbar-thumb:hover {
               radial-gradient(circle at 0% 100%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
               #121215;
 }
+
+/* Explicit Modal & Pointer Blocking Enforcement */
+.hidden {
+  display: none !important;
+}
+#wallpaper-layer, #cursor-spotlight, .ambient-glow {
+  pointer-events: none !important;
+  z-index: -10 !important;
+}
+

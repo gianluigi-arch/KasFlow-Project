@@ -51,11 +51,19 @@ function initApp() {
   if (typeof document !== 'undefined') {
     const origGetElementById = document.getElementById.bind(document);
     document.getElementById = function (id) {
-      if (id === 'transaction-modal') return origGetElementById('tx-modal');
-      if (id === 'voice-modal') return origGetElementById('voice-overlay');
+      if (id === 'transaction-modal' || id === 'modal-manual') return origGetElementById('tx-modal');
+      if (id === 'voice-modal' || id === 'modal-voice') return origGetElementById('voice-overlay');
+      if (id === 'modal-ocr') return origGetElementById('ocr-modal');
+      if (id === 'modal-budget') return origGetElementById('budget-modal');
+      if (id === 'wallpaper-layer') return origGetElementById('wallpaper-layer') || origGetElementById('ambient-wallpaper');
+      if (id === 'cursor-spotlight') return origGetElementById('cursor-spotlight') || origGetElementById('interactive-spotlight');
       return origGetElementById(id);
     };
   }
+
+  // Ensure all modals are closed initially & default view is dashboard
+  closeAllModals();
+  switchTab('home');
 
   setupEventListeners();
   renderAll();
@@ -94,6 +102,85 @@ function registerServiceWorker() {
  * Setup Event Listeners
  */
 function setupEventListeners() {
+  // Document-wide Event Delegation
+  document.addEventListener('click', (e) => {
+    // 1. Navigation clicks: [data-view]
+    const viewBtn = e.target.closest('[data-view]');
+    if (viewBtn) {
+      const targetView = viewBtn.getAttribute('data-view');
+      if (targetView && typeof switchTab === 'function') {
+        switchTab(targetView);
+      }
+      return;
+    }
+
+    // 2. Open Modal triggers: #btn-voice, #btn-ocr, #btn-manual, or trigger attributes
+    const voiceBtn = e.target.closest('#btn-voice, #btn-voice-mobile, [data-open-modal="modal-voice"], [data-open-modal="voice-overlay"]');
+    if (voiceBtn) {
+      e.preventDefault();
+      if (window.KasFlowVoice && typeof window.KasFlowVoice.startListening === 'function') {
+        window.KasFlowVoice.startListening();
+      } else {
+        openModal('voice-overlay');
+      }
+      return;
+    }
+
+    const ocrBtn = e.target.closest('#btn-ocr, #btn-ocr-mobile, [data-open-modal="modal-ocr"], [data-open-modal="ocr-modal"]');
+    if (ocrBtn) {
+      e.preventDefault();
+      if (typeof triggerScanReceipt === 'function') {
+        triggerScanReceipt();
+      } else {
+        openModal('ocr-modal');
+      }
+      return;
+    }
+
+    const manualBtn = e.target.closest('#btn-manual, #btn-manual-mobile, [data-open-modal="modal-manual"], [data-open-modal="tx-modal"]');
+    if (manualBtn) {
+      e.preventDefault();
+      if (typeof openTxModal === 'function') {
+        openTxModal();
+      } else {
+        openModal('tx-modal');
+      }
+      return;
+    }
+
+    const genericOpen = e.target.closest('[data-open-modal]');
+    if (genericOpen) {
+      e.preventDefault();
+      const targetModal = genericOpen.getAttribute('data-open-modal');
+      openModal(targetModal);
+      return;
+    }
+
+    // 3. Close Modal triggers: [data-close-modal]
+    const closeBtn = e.target.closest('[data-close-modal]');
+    if (closeBtn) {
+      e.preventDefault();
+      const specificModal = closeBtn.getAttribute('data-close-modal');
+      if (specificModal) {
+        closeModal(specificModal);
+      } else {
+        const parentModal = closeBtn.closest('.fixed.inset-0.z-50, [id$="-modal"], [id$="-overlay"], [id^="modal-"]');
+        if (parentModal) {
+          closeModal(parentModal.id);
+        } else {
+          closeAllModals();
+        }
+      }
+      return;
+    }
+
+    // 4. Click outside / backdrop: if e.target is modal wrapper (.fixed.inset-0.z-50)
+    if (e.target && e.target.classList && e.target.classList.contains('fixed') && e.target.classList.contains('inset-0') && e.target.classList.contains('z-50')) {
+      closeModal(e.target.id || e.target);
+      return;
+    }
+  });
+
   // Amount input auto-formatter with thousands separators
   const amountInput = document.getElementById('tx-input-amount');
   if (amountInput) {
@@ -184,20 +271,20 @@ function switchTab(tabId) {
 
   // Update Desktop Nav Active States
   document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.className = 'nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center space-x-1.5 transition';
+    btn.className = 'nav-btn w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition';
   });
   const activeDesktopBtn = document.querySelector(`.nav-btn.nav-${tabId}`);
   if (activeDesktopBtn) {
-    activeDesktopBtn.className = 'nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-900/40 flex items-center space-x-1.5 transition';
+    activeDesktopBtn.className = 'nav-btn nav-' + tabId + ' w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 flex items-center space-x-2.5 transition';
   }
 
   // Update Mobile Nav Active States
   document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-    btn.className = 'mobile-nav-btn flex-1 flex flex-col items-center justify-center text-slate-400 font-medium py-1';
+    btn.className = 'mobile-nav-btn flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1';
   });
   const activeMobileBtn = document.querySelector(`.mobile-nav-btn.nav-${tabId}`);
   if (activeMobileBtn) {
-    activeMobileBtn.className = 'mobile-nav-btn flex-1 flex flex-col items-center justify-center text-brand-600 dark:text-brand-400 font-semibold py-1';
+    activeMobileBtn.className = 'mobile-nav-btn nav-' + tabId + ' flex-1 flex flex-col items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold py-1';
   }
 
   // Specific triggers
@@ -214,23 +301,74 @@ function switchTab(tabId) {
 /**
  * Modal Visibility & Pointer Event Helpers
  */
+function resolveModal(modalId) {
+  if (!modalId) return null;
+  if (typeof modalId !== 'string') return modalId;
+  let el = document.getElementById(modalId);
+  if (!el) {
+    const map = {
+      'modal-voice': 'voice-overlay',
+      'voice-modal': 'voice-overlay',
+      'modal-ocr': 'ocr-modal',
+      'modal-manual': 'tx-modal',
+      'transaction-modal': 'tx-modal',
+      'modal-budget': 'budget-modal',
+      'budget-modal': 'modal-budget'
+    };
+    if (map[modalId]) {
+      el = document.getElementById(map[modalId]);
+    }
+  }
+  return el;
+}
+
+function openModal(modalId) {
+  const el = resolveModal(modalId);
+  if (!el) return;
+  el.classList.remove('hidden', 'pointer-events-none');
+  el.classList.add('flex', 'pointer-events-auto');
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.add('overflow-hidden');
+  }
+}
+
+function closeModal(modalId) {
+  const el = resolveModal(modalId);
+  if (!el) return;
+  el.classList.add('hidden', 'pointer-events-none');
+  el.classList.remove('flex', 'pointer-events-auto');
+  if (typeof document !== 'undefined' && document.body) {
+    if (!document.querySelector('.fixed.inset-0.z-50:not(.hidden)')) {
+      document.body.classList.remove('overflow-hidden');
+    }
+  }
+}
+
 function showModal(modal) {
-  if (!modal) return;
-  modal.classList.remove('hidden', 'pointer-events-none');
-  modal.classList.add('flex', 'pointer-events-auto');
+  openModal(modal);
 }
 
 function hideModal(modal) {
-  if (!modal) return;
-  modal.classList.add('hidden', 'pointer-events-none');
-  modal.classList.remove('flex', 'pointer-events-auto');
+  closeModal(modal);
 }
 
 function closeAllModals() {
-  closeTxModal();
-  closeGoalModal();
-  closeDepositModal();
-  cancelReceiptScan();
+  if (typeof document !== 'undefined') {
+    document.querySelectorAll('.fixed.inset-0.z-50, [id$="-modal"], [id$="-overlay"], [id^="modal-"]').forEach(m => {
+      m.classList.add('hidden', 'pointer-events-none');
+      m.classList.remove('flex', 'pointer-events-auto');
+    });
+    if (document.body) {
+      document.body.classList.remove('overflow-hidden');
+    }
+  }
+  if (typeof cancelReceiptScan === 'function') {
+    const previewImg = document.getElementById('ocr-preview-img');
+    if (previewImg && previewImg.src && previewImg.src.startsWith('blob:')) {
+      URL.revokeObjectURL(previewImg.src);
+      previewImg.src = '';
+    }
+  }
   if (typeof window !== 'undefined' && window.KasFlowVoice && typeof window.KasFlowVoice.stopListening === 'function') {
     window.KasFlowVoice.stopListening();
   }
@@ -1037,6 +1175,8 @@ if (typeof window !== 'undefined') {
   window.triggerImportJSON = triggerImportJSON;
   window.handleImportJSONFile = handleImportJSONFile;
   window.formatInputRupiah = formatInputRupiah;
+  window.openModal = openModal;
+  window.closeModal = closeModal;
   window.showModal = showModal;
   window.hideModal = hideModal;
   window.closeAllModals = closeAllModals;

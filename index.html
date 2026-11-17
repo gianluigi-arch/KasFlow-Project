@@ -55,15 +55,18 @@
 <body class="bg-zinc-50 dark:bg-[#050608] text-zinc-900 dark:text-zinc-100 font-sans min-h-screen selection:bg-emerald-500/30 antialiased transition-colors duration-200 select-none md:select-auto">
 
   <!-- Ambient Wallpaper & Dot Grid Fixed Layer -->
-  <div id="ambient-wallpaper" class="fixed inset-0 -z-10 overflow-hidden bg-zinc-50 dark:bg-[#050608] transition-colors duration-200 pointer-events-none select-none">
-    <!-- Dot Grid Pattern -->
-    <div class="absolute inset-0 bg-[radial-gradient(rgba(0,0,0,0.04)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:24px_24px]"></div>
-    <!-- Top-Left Emerald Orb -->
-    <div class="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-emerald-500/5 dark:bg-emerald-500/10 blur-[130px] animate-pulse"></div>
-    <!-- Bottom-Right Indigo Orb -->
-    <div class="absolute -bottom-32 -right-32 w-[480px] h-[480px] rounded-full bg-indigo-500/5 dark:bg-indigo-500/10 blur-[140px]"></div>
-    <!-- Interactive Spotlight Glow -->
-    <div id="interactive-spotlight" class="absolute -top-48 -left-48 w-[420px] h-[420px] rounded-full bg-emerald-500/[0.04] dark:bg-emerald-400/[0.07] blur-[100px] transition-transform duration-300 ease-out will-change-transform opacity-0"></div>
+  <div id="wallpaper-layer" class="fixed inset-0 -z-10 pointer-events-none select-none">
+    <div id="ambient-wallpaper" class="fixed inset-0 -z-10 overflow-hidden bg-zinc-50 dark:bg-[#050608] transition-colors duration-200 pointer-events-none select-none">
+      <!-- Dot Grid Pattern -->
+      <div class="absolute inset-0 bg-[radial-gradient(rgba(0,0,0,0.04)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:24px_24px]"></div>
+      <!-- Top-Left Emerald Orb -->
+      <div class="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-emerald-500/5 dark:bg-emerald-500/10 blur-[130px] animate-pulse ambient-glow"></div>
+      <!-- Bottom-Right Indigo Orb -->
+      <div class="absolute -bottom-32 -right-32 w-[480px] h-[480px] rounded-full bg-indigo-500/5 dark:bg-indigo-500/10 blur-[140px] ambient-glow"></div>
+      <!-- Interactive Spotlight Glow -->
+      <div id="interactive-spotlight" class="absolute -top-48 -left-48 w-[420px] h-[420px] rounded-full bg-emerald-500/[0.04] dark:bg-emerald-400/[0.07] blur-[100px] transition-transform duration-300 ease-out will-change-transform opacity-0 pointer-events-none -z-10"></div>
+      <div id="cursor-spotlight" class="pointer-events-none -z-10 hidden"></div>
+    </div>
   </div>
 
   <!-- Toast Container -->
@@ -93,27 +96,27 @@
 
         <!-- Vertical Navigation Menu -->
         <nav class="space-y-1">
-          <button onclick="switchTab('home')" class="nav-btn nav-home w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 flex items-center space-x-2.5 transition">
+          <button data-view="home" onclick="switchTab('home')" class="nav-btn nav-home w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 flex items-center space-x-2.5 transition">
             <i class="ph-bold ph-house text-base"></i>
             <span>Dashboard</span>
           </button>
-          <button onclick="switchTab('transactions')" class="nav-btn nav-transactions w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
+          <button data-view="transactions" onclick="switchTab('transactions')" class="nav-btn nav-transactions w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
             <i class="ph-bold ph-receipt text-base"></i>
             <span>Riwayat Transaksi</span>
           </button>
-          <button onclick="switchTab('budgets')" class="nav-btn nav-budgets w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
+          <button data-view="budgets" onclick="switchTab('budgets')" class="nav-btn nav-budgets w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
             <i class="ph-bold ph-chart-pie-slice text-base"></i>
             <span>Pagu Anggaran</span>
           </button>
-          <button onclick="switchTab('analytics')" class="nav-btn nav-analytics w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
+          <button data-view="analytics" onclick="switchTab('analytics')" class="nav-btn nav-analytics w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
             <i class="ph-bold ph-chart-line-up text-base"></i>
             <span>Analitik Arus Kas</span>
           </button>
-          <button onclick="switchTab('goals')" class="nav-btn nav-goals w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
+          <button data-view="goals" onclick="switchTab('goals')" class="nav-btn nav-goals w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
             <i class="ph-bold ph-piggy-bank text-base"></i>
             <span>Celengan Target</span>
           </button>
-          <button onclick="switchTab('settings')" class="nav-btn nav-settings w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
+          <button data-view="settings" onclick="switchTab('settings')" class="nav-btn nav-settings w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition">
             <i class="ph-bold ph-gear text-base"></i>
             <span>Pengaturan</span>
           </button>
@@ -164,15 +167,15 @@
 
         <!-- 3 Primary Action Buttons + Dark Toggle -->
         <div class="flex items-center space-x-2.5">
-          <button onclick="window.KasFlowVoice.startListening()" class="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-semibold text-xs rounded-xl flex items-center space-x-1.5 transition active:scale-95 shadow-xs">
+          <button id="btn-voice" onclick="window.KasFlowVoice.startListening()" class="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-semibold text-xs rounded-xl flex items-center space-x-1.5 transition active:scale-95 shadow-xs">
             <i class="ph-bold ph-microphone text-sm"></i>
             <span>Rekam Suara</span>
           </button>
-          <button onclick="triggerScanReceipt()" class="px-3.5 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-semibold text-xs rounded-xl flex items-center space-x-1.5 transition active:scale-95 shadow-xs">
+          <button id="btn-ocr" onclick="triggerScanReceipt()" class="px-3.5 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-semibold text-xs rounded-xl flex items-center space-x-1.5 transition active:scale-95 shadow-xs">
             <i class="ph-bold ph-camera text-sm"></i>
             <span>Scan Struk</span>
           </button>
-          <button onclick="openTxModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm shadow-emerald-600/30 flex items-center space-x-1.5 transition active:scale-95">
+          <button id="btn-manual" onclick="openTxModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm shadow-emerald-600/30 flex items-center space-x-1.5 transition active:scale-95">
             <i class="ph-bold ph-plus-circle text-sm"></i>
             <span>+ Catat Manual</span>
           </button>
@@ -525,49 +528,53 @@
   <!-- ========================================== -->
   <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-zinc-950/90 backdrop-blur-md border-t border-zinc-200/80 dark:border-zinc-800 z-30 shadow-lg bottom-safe">
     <div class="flex items-center justify-around h-16 px-1 relative">
-      <button onclick="switchTab('home')" class="mobile-nav-btn nav-home flex-1 flex flex-col items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold py-1">
+      <button data-view="home" onclick="switchTab('home')" class="mobile-nav-btn nav-home flex-1 flex flex-col items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold py-1">
         <i class="ph-bold ph-house text-xl"></i>
         <span class="text-[10px] mt-0.5">Home</span>
       </button>
-      <button onclick="switchTab('transactions')" class="mobile-nav-btn nav-transactions flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
+      <button data-view="transactions" onclick="switchTab('transactions')" class="mobile-nav-btn nav-transactions flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
         <i class="ph-bold ph-receipt text-xl"></i>
         <span class="text-[10px] mt-0.5">Riwayat</span>
       </button>
 
       <!-- Center Action Buttons: Voice Mic + OCR Camera + Manual FAB -->
       <div class="flex items-center justify-center -mt-6 space-x-1.5 px-0.5">
-        <button onclick="window.KasFlowVoice.startListening()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/30 active:scale-95 transition transform" title="Input Suara">
+        <button id="btn-voice-mobile" data-open-modal="modal-voice" onclick="window.KasFlowVoice.startListening()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/30 active:scale-95 transition transform" title="Input Suara">
           <i class="ph-bold ph-microphone text-lg"></i>
         </button>
-        <button onclick="triggerScanReceipt()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/30 active:scale-95 transition transform" title="Scan Struk">
+        <button id="btn-ocr-mobile" data-open-modal="modal-ocr" onclick="triggerScanReceipt()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/30 active:scale-95 transition transform" title="Scan Struk">
           <i class="ph-bold ph-camera text-lg"></i>
         </button>
-        <button onclick="openTxModal()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30 active:scale-95 transition transform" title="Catat Manual">
+        <button id="btn-manual-mobile" data-open-modal="modal-manual" onclick="openTxModal()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30 active:scale-95 transition transform" title="Catat Manual">
           <i class="ph-bold ph-plus text-xl"></i>
         </button>
       </div>
 
-      <button onclick="switchTab('analytics')" class="mobile-nav-btn nav-analytics flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
+      <button data-view="analytics" onclick="switchTab('analytics')" class="mobile-nav-btn nav-analytics flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
         <i class="ph-bold ph-chart-line-up text-xl"></i>
         <span class="text-[10px] mt-0.5">Analitik</span>
       </button>
-      <button onclick="switchTab('settings')" class="mobile-nav-btn nav-settings flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
+      <button data-view="settings" onclick="switchTab('settings')" class="mobile-nav-btn nav-settings flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
         <i class="ph-bold ph-gear text-xl"></i>
         <span class="text-[10px] mt-0.5">Setelan</span>
       </button>
     </div>
   </nav>
 
+  <!-- ========================================== -->
+  <!-- Modals & Overlays (Standardized & Centered)-->
+  <!-- ========================================== -->
+
   <!-- Voice Listening Overlay Modal -->
-  <div id="voice-overlay" class="fixed inset-0 z-50 hidden pointer-events-none items-center justify-center p-4">
-    <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-md modal-backdrop" onclick="window.KasFlowVoice.stopListening()"></div>
-    <div class="relative bg-white dark:bg-zinc-900/95 w-full max-w-sm rounded-3xl p-6 shadow-2xl z-10 modal-content text-center space-y-5 border border-zinc-200 dark:border-zinc-800 pointer-events-auto">
+  <div id="voice-overlay" data-modal="voice" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none">
+    <div id="modal-voice" class="contents"></div>
+    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content text-center space-y-5">
       <div class="flex justify-between items-center text-xs text-zinc-400">
-        <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-semibold border border-rose-100 dark:border-rose-900/50">
+        <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-rose-950/50 text-rose-400 font-semibold border border-rose-900/50">
           <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
           <span>Mendengarkan (id-ID)...</span>
         </span>
-        <button onclick="window.KasFlowVoice.stopListening()" class="text-zinc-400 hover:text-zinc-600 p-1">
+        <button type="button" data-close-modal="voice-overlay" onclick="window.KasFlowVoice.stopListening()" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
@@ -587,101 +594,100 @@
       </div>
 
       <div>
-        <p class="text-sm font-bold text-zinc-900 dark:text-white">Silakan berbicara sekarang</p>
-        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-          Katakan misalnya: <br><span class="font-medium text-zinc-700 dark:text-zinc-300 italic">"Beli soto ayam 15 ribu kategori makan"</span>
+        <p class="text-sm font-bold text-white">Silakan berbicara sekarang</p>
+        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+          Katakan misalnya: <br><span class="font-medium text-zinc-300 italic">"Beli soto ayam 15 ribu kategori makan"</span>
         </p>
       </div>
 
-      <button onclick="window.KasFlowVoice.stopListening()" class="w-full py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-semibold text-xs rounded-xl transition">
+      <button type="button" data-close-modal="voice-overlay" onclick="window.KasFlowVoice.stopListening()" class="w-full py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-xs rounded-xl transition">
         Batalkan Rekam
       </button>
     </div>
   </div>
 
   <!-- OCR Receipt Processing Modal -->
-  <div id="ocr-modal" class="fixed inset-0 z-50 hidden pointer-events-none items-center justify-center p-4">
-    <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-md modal-backdrop" onclick="cancelReceiptScan()"></div>
-    <div class="relative bg-white dark:bg-zinc-900/95 w-full max-w-sm rounded-3xl p-6 shadow-2xl z-10 modal-content text-center space-y-4 border border-zinc-200 dark:border-zinc-800 pointer-events-auto">
+  <div id="ocr-modal" data-modal="ocr" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none">
+    <div id="modal-ocr" class="contents"></div>
+    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content text-center space-y-4">
       <div class="flex justify-between items-center text-xs text-zinc-400">
-        <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold border border-blue-100 dark:border-blue-900/50">
+        <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-950/50 text-blue-400 font-semibold border border-blue-900/50">
           <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
           <span>Memindai Struk OCR...</span>
         </span>
-        <button onclick="cancelReceiptScan()" class="text-zinc-400 hover:text-zinc-600 p-1">
+        <button type="button" data-close-modal="ocr-modal" onclick="cancelReceiptScan()" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
 
-      <div class="w-full h-36 bg-zinc-100 dark:bg-zinc-850 rounded-2xl overflow-hidden flex items-center justify-center border border-zinc-200 dark:border-zinc-800 relative">
+      <div class="w-full h-36 bg-zinc-850 rounded-2xl overflow-hidden flex items-center justify-center border border-zinc-800 relative">
         <img id="ocr-preview-img" src="" alt="Preview Struk" class="w-full h-full object-contain">
         <div class="absolute inset-0 bg-blue-600/5 pointer-events-none"></div>
       </div>
 
       <div class="space-y-1.5">
-        <div class="flex justify-between text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+        <div class="flex justify-between text-xs font-semibold text-zinc-300">
           <span id="ocr-status-text">Memproses gambar...</span>
           <span id="ocr-progress-text" class="tabular-nums">10%</span>
         </div>
-        <div class="w-full bg-zinc-100 dark:bg-zinc-800 rounded-full h-2 overflow-hidden">
+        <div class="w-full bg-zinc-800 rounded-full h-2 overflow-hidden">
           <div id="ocr-progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 10%"></div>
         </div>
       </div>
 
       <p class="text-[11px] text-zinc-400">Mengekstrak nama toko, tanggal, dan total belanja.</p>
 
-      <button onclick="cancelReceiptScan()" class="w-full py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-semibold text-xs rounded-xl transition">
+      <button type="button" data-close-modal="ocr-modal" onclick="cancelReceiptScan()" class="w-full py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-xs rounded-xl transition">
         Batalkan
       </button>
     </div>
   </div>
 
   <!-- Quick / Review Transaction Modal -->
-  <div id="tx-modal" class="fixed inset-0 z-50 hidden pointer-events-none items-end sm:items-center justify-center">
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm modal-backdrop" onclick="closeTxModal()"></div>
-
-    <div class="relative bg-white dark:bg-zinc-900/95 w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-6 shadow-2xl z-10 modal-content overflow-y-auto max-h-[90vh] border border-zinc-200 dark:border-zinc-800 pointer-events-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+  <div id="tx-modal" data-modal="manual" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none">
+    <div id="modal-manual" class="contents"></div>
+    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <div class="flex items-center space-x-2">
-          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
             <i class="ph-bold ph-note-pencil text-lg"></i>
           </div>
-          <h3 id="tx-modal-title" class="text-base font-bold text-zinc-900 dark:text-white">Catat Transaksi</h3>
+          <h3 id="tx-modal-title" class="text-base font-bold text-white">Catat Transaksi</h3>
         </div>
-        <button onclick="closeTxModal()" class="text-zinc-400 hover:text-zinc-600 p-1 rounded-lg">
+        <button type="button" data-close-modal="tx-modal" onclick="closeTxModal()" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
 
       <!-- Voice Review Banner -->
-      <div id="voice-review-banner" class="hidden mt-3 p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-800/50 text-xs">
-        <div class="flex items-center space-x-1.5 font-bold text-amber-800 dark:text-amber-300 mb-1">
-          <i class="ph-bold ph-sparkle text-amber-600"></i>
+      <div id="voice-review-banner" class="hidden mt-3 p-3 bg-amber-950/40 rounded-xl border border-amber-800/50 text-xs">
+        <div class="flex items-center space-x-1.5 font-bold text-amber-300 mb-1">
+          <i class="ph-bold ph-sparkle text-amber-400"></i>
           <span>Hasil Ekstraksi Suara:</span>
         </div>
-        <p id="voice-raw-transcript" class="italic text-zinc-700 dark:text-zinc-300 bg-white/70 dark:bg-zinc-800/80 p-1.5 rounded-lg border border-amber-200/60 font-mono text-[11px]"></p>
-        <span class="text-[10px] text-amber-700 dark:text-amber-400 mt-1 block">Silakan koreksi atau langsung simpan transaksi di bawah ini.</span>
+        <p id="voice-raw-transcript" class="italic text-zinc-300 bg-zinc-800/80 p-1.5 rounded-lg border border-amber-800/30 font-mono text-[11px]"></p>
+        <span class="text-[10px] text-amber-400 mt-1 block">Silakan koreksi atau langsung simpan transaksi di bawah ini.</span>
       </div>
 
       <!-- Receipt OCR Review Banner -->
-      <div id="receipt-review-banner" class="hidden mt-3 p-3 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-800/50 text-xs">
-        <div class="flex items-center space-x-1.5 font-bold text-blue-800 dark:text-blue-300 mb-1">
-          <i class="ph-bold ph-receipt text-blue-600"></i>
+      <div id="receipt-review-banner" class="hidden mt-3 p-3 bg-blue-950/40 rounded-xl border border-blue-800/50 text-xs">
+        <div class="flex items-center space-x-1.5 font-bold text-blue-300 mb-1">
+          <i class="ph-bold ph-receipt text-blue-400"></i>
           <span>Hasil Scan Struk OCR:</span>
         </div>
-        <p id="receipt-raw-summary" class="text-zinc-700 dark:text-zinc-300 font-medium text-[11px] bg-white/70 dark:bg-zinc-800/80 p-1.5 rounded-lg border border-blue-200/60"></p>
-        <span class="text-[10px] text-blue-700 dark:text-blue-400 mt-1 block">Data otomatis terisi dari struk. Silakan periksa kembali sebelum simpan.</span>
+        <p id="receipt-raw-summary" class="text-zinc-300 font-medium text-[11px] bg-zinc-800/80 p-1.5 rounded-lg border border-blue-800/30"></p>
+        <span class="text-[10px] text-blue-400 mt-1 block">Data otomatis terisi dari struk. Silakan periksa kembali sebelum simpan.</span>
       </div>
 
       <!-- Transaction Form -->
       <form id="form-transaction" onsubmit="handleSaveTx(event)" class="mt-4 space-y-4">
         <!-- Type Switch (Pengeluaran vs Pemasukan) -->
-        <div class="grid grid-cols-2 gap-2 p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-xl">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-zinc-800/80 rounded-xl border border-zinc-800">
           <button type="button" id="btn-type-expense" onclick="setTxType('expense')" class="py-2 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-rose-500 text-white shadow-xs">
             <i class="ph-bold ph-arrow-up-right"></i>
             <span>Pengeluaran</span>
           </button>
-          <button type="button" id="btn-type-income" onclick="setTxType('income')" class="py-2 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+          <button type="button" id="btn-type-income" onclick="setTxType('income')" class="py-2 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 text-zinc-400 hover:text-white">
             <i class="ph-bold ph-arrow-down-left"></i>
             <span>Pemasukan</span>
           </button>
@@ -689,23 +695,23 @@
 
         <!-- Input Nominal -->
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Nominal (Rp) *</label>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Nominal (Rp) *</label>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-zinc-400 text-sm">Rp</span>
-            <input type="text" id="tx-input-amount" required inputmode="numeric" placeholder="0" class="w-full pl-11 pr-4 py-2.5 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base font-bold text-zinc-800 dark:text-white focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums transition">
+            <input type="text" id="tx-input-amount" required inputmode="numeric" placeholder="0" class="w-full pl-11 pr-4 py-2.5 bg-zinc-800/80 border border-zinc-700 rounded-xl text-base font-bold text-white focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums transition">
           </div>
         </div>
 
         <!-- Catatan / Nama Item -->
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Judul / Keterangan Transaksi</label>
-          <input type="text" id="tx-input-note" placeholder="Contoh: Belanja Pasar, Nasi Padang, Token Listrik" class="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-300 dark:border-zinc-700 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Judul / Keterangan Transaksi</label>
+          <input type="text" id="tx-input-note" placeholder="Contoh: Belanja Pasar, Nasi Padang, Token Listrik" class="w-full px-3.5 py-2.5 bg-zinc-800/80 border border-zinc-700 rounded-xl text-xs font-medium text-zinc-200 focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
         </div>
 
         <!-- Category Dropdown -->
         <div id="tx-category-group">
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Kategori *</label>
-          <select id="tx-input-category" class="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-300 dark:border-zinc-700 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Kategori *</label>
+          <select id="tx-input-category" class="w-full px-3.5 py-2.5 bg-zinc-800/80 border border-zinc-700 rounded-xl text-xs font-medium text-zinc-200 focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
             <option value="Makan">Makan</option>
             <option value="Belanja Harian">Belanja Harian</option>
             <option value="Tagihan & Kuota">Tagihan & Kuota</option>
@@ -718,8 +724,8 @@
 
         <!-- Tanggal -->
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Tanggal</label>
-          <input type="date" id="tx-input-date" class="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-300 dark:border-zinc-700 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Tanggal</label>
+          <input type="date" id="tx-input-date" class="w-full px-3.5 py-2.5 bg-zinc-800/80 border border-zinc-700 rounded-xl text-xs font-medium text-zinc-200 focus:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
         </div>
 
         <!-- Submit Button -->
@@ -734,32 +740,31 @@
   </div>
 
   <!-- Modal Tambah Target Impian -->
-  <div id="goal-modal" class="fixed inset-0 z-50 hidden pointer-events-none items-center justify-center p-4">
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm modal-backdrop" onclick="closeGoalModal()"></div>
-    <div class="relative bg-white dark:bg-zinc-900/95 w-full max-w-md rounded-2xl p-6 shadow-2xl z-10 modal-content border border-zinc-200 dark:border-zinc-800 pointer-events-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Tambah Target Celengan</h3>
-        <button onclick="closeGoalModal()" class="text-zinc-400 hover:text-zinc-600 p-1">
+  <div id="goal-modal" data-modal="goal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none">
+    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <h3 class="text-sm font-bold text-white">Tambah Target Celengan</h3>
+        <button type="button" data-close-modal="goal-modal" onclick="closeGoalModal()" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
 
       <form id="form-goal" onsubmit="handleSaveGoal(event)" class="mt-4 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Nama Target *</label>
-          <input type="text" id="goal-name-input" required placeholder="Contoh: Beli Kulkas Baru, Liburan Bali" class="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl text-xs text-zinc-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Nama Target *</label>
+          <input type="text" id="goal-name-input" required placeholder="Contoh: Beli Kulkas Baru, Liburan Bali" class="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Target Nominal (Rp) *</label>
-          <input type="text" id="goal-target-input" required placeholder="0" oninput="formatInputRupiah(this)" class="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl text-xs font-bold text-zinc-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Target Nominal (Rp) *</label>
+          <input type="text" id="goal-target-input" required placeholder="0" oninput="formatInputRupiah(this)" class="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Saldo Awal yang Sudah Terkumpul (Rp)</label>
-          <input type="text" id="goal-current-input" placeholder="0" oninput="formatInputRupiah(this)" class="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl text-xs font-bold text-zinc-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Saldo Awal yang Sudah Terkumpul (Rp)</label>
+          <input type="text" id="goal-current-input" placeholder="0" oninput="formatInputRupiah(this)" class="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Tenggat Waktu *</label>
-          <input type="date" id="goal-deadline-input" required class="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl text-xs text-zinc-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Tenggat Waktu *</label>
+          <input type="date" id="goal-deadline-input" required class="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
         <div class="pt-2">
           <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition">
@@ -771,12 +776,11 @@
   </div>
 
   <!-- Modal Setor Tabungan Celengan -->
-  <div id="deposit-modal" class="fixed inset-0 z-50 hidden pointer-events-none items-center justify-center p-4">
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm modal-backdrop" onclick="closeDepositModal()"></div>
-    <div class="relative bg-white dark:bg-zinc-900/95 w-full max-w-sm rounded-2xl p-6 shadow-2xl z-10 modal-content border border-zinc-200 dark:border-zinc-800 pointer-events-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-        <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Setor ke Celengan</h3>
-        <button onclick="closeDepositModal()" class="text-zinc-400 hover:text-zinc-600 p-1">
+  <div id="deposit-modal" data-modal="deposit" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none">
+    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <h3 class="text-sm font-bold text-white">Setor ke Celengan</h3>
+        <button type="button" data-close-modal="deposit-modal" onclick="closeDepositModal()" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
@@ -784,9 +788,9 @@
       <form id="form-deposit" onsubmit="handleSaveDeposit(event)" class="mt-4 space-y-4">
         <input type="hidden" id="deposit-goal-id">
         <div>
-          <div id="deposit-goal-name" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-1">Target</div>
-          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">Nominal Setoran (Rp) *</label>
-          <input type="text" id="deposit-amount-input" required placeholder="0" oninput="formatInputRupiah(this)" class="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm font-bold text-zinc-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums">
+          <div id="deposit-goal-name" class="text-xs font-bold text-emerald-400 mb-1">Target</div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Nominal Setoran (Rp) *</label>
+          <input type="text" id="deposit-amount-input" required placeholder="0" oninput="formatInputRupiah(this)" class="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums">
         </div>
         <div class="pt-2">
           <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition">
@@ -794,6 +798,22 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal Budget -->
+  <div id="budget-modal" data-modal="budget" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none">
+    <div id="modal-budget" class="contents"></div>
+    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <h3 class="text-sm font-bold text-white">Kelola Pagu Anggaran</h3>
+        <button type="button" data-close-modal="budget-modal" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+      <div class="py-4 text-xs text-zinc-400">
+        Atur dan pantau batas anggaran setiap kategori belanja di tab Pagu Anggaran.
+      </div>
     </div>
   </div>
 
