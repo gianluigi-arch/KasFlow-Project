@@ -1,3 +1,9 @@
+## Update [2026-11-17 17:51:11] (BOSS_INTERRUPT)
+Reset data gagal di HP/Vercel karena dua hal: auto-seed jalan saat storage kosong, dan Service Worker cache file `js/db.js` lama.
+Tindakan: bunuh auto-seed otomatis, buat default state murni kosong (Rp 0), buat tombol demo terpisah, dan naikkan versi SW ke `kasflow-clean-db-v2` plus purge cache lama.
+
+---
+
 ## Update [2026-11-17 17:31:02] (REVIEW)
 Fase 10 selesai. Antigravity tuntaskan perbaikan lifecycle DB dan visual mobile:
 1. Anti-autoseed aktif via `kasflow_initialized`. Array kosong `transactions = []` bertahan saat reload.
