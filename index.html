@@ -112,27 +112,27 @@
 
         <!-- Vertical Navigation Menu -->
         <nav class="space-y-1">
-          <button data-view="home" onclick="switchTab('home')" class="nav-btn nav-home w-full px-3 py-2 rounded-xl text-xs font-semibold text-emerald-400 bg-emerald-500/10 flex items-center space-x-2.5 transition">
+          <button data-view="dashboard" onclick="switchTab('dashboard')" class="nav-btn sidebar-nav-item nav-dashboard nav-home w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition border border-transparent">
             <i class="ph-bold ph-house text-base"></i>
             <span>Dashboard</span>
           </button>
-          <button data-view="transactions" onclick="switchTab('transactions')" class="nav-btn nav-transactions w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition">
+          <button data-view="transactions" onclick="switchTab('transactions')" class="nav-btn sidebar-nav-item nav-transactions w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition border border-transparent">
             <i class="ph-bold ph-receipt text-base"></i>
             <span>Riwayat Transaksi</span>
           </button>
-          <button data-view="budgets" onclick="switchTab('budgets')" class="nav-btn nav-budgets w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition">
+          <button data-view="budget" onclick="switchTab('budget')" class="nav-btn sidebar-nav-item nav-budgets nav-budget w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition border border-transparent">
             <i class="ph-bold ph-chart-pie-slice text-base"></i>
             <span>Pagu Anggaran</span>
           </button>
-          <button data-view="analytics" onclick="switchTab('analytics')" class="nav-btn nav-analytics w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition">
+          <button data-view="analytics" onclick="switchTab('analytics')" class="nav-btn sidebar-nav-item nav-analytics w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition border border-transparent">
             <i class="ph-bold ph-chart-line-up text-base"></i>
             <span>Analitik Arus Kas</span>
           </button>
-          <button data-view="goals" onclick="switchTab('goals')" class="nav-btn nav-goals w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition">
+          <button data-view="savings" onclick="switchTab('savings')" class="nav-btn sidebar-nav-item nav-goals nav-savings w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition border border-transparent">
             <i class="ph-bold ph-piggy-bank text-base"></i>
             <span>Celengan Target</span>
           </button>
-          <button data-view="settings" onclick="switchTab('settings')" class="nav-btn nav-settings w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition">
+          <button data-view="settings" onclick="switchTab('settings')" class="nav-btn sidebar-nav-item nav-settings w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center space-x-2.5 transition border border-transparent">
             <i class="ph-bold ph-gear text-base"></i>
             <span>Pengaturan</span>
           </button>
@@ -632,16 +632,22 @@
   <!-- ========================================== -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0B0C0E]/90 backdrop-blur-xl border-t border-white/[0.08] flex items-center justify-around px-2 bottom-safe">
     <div class="flex items-center justify-around w-full h-16 px-1 relative">
-      <button data-view="home" onclick="switchTab('home')" class="mobile-nav-btn nav-home flex-1 flex flex-col items-center justify-center min-h-[48px] text-emerald-400 font-semibold py-1 transition" title="Dashboard">
-        <i class="ph-bold ph-house text-lg"></i>
+      <button data-view="dashboard" onclick="switchTab('dashboard')" class="nav-btn mobile-nav-item mobile-nav-btn nav-dashboard nav-home flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-500 font-medium py-1 transition" title="Dashboard">
+        <div class="nav-icon-wrapper flex items-center justify-center transition-all">
+          <i class="ph-bold ph-house text-lg"></i>
+        </div>
         <span class="text-[9px] mt-0.5">Ringkasan</span>
       </button>
-      <button data-view="transactions" onclick="switchTab('transactions')" class="mobile-nav-btn nav-transactions flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-400 hover:text-white font-medium py-1 transition" title="Riwayat">
-        <i class="ph-bold ph-receipt text-lg"></i>
+      <button data-view="transactions" onclick="switchTab('transactions')" class="nav-btn mobile-nav-item mobile-nav-btn nav-transactions flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-500 font-medium py-1 transition" title="Riwayat">
+        <div class="nav-icon-wrapper flex items-center justify-center transition-all">
+          <i class="ph-bold ph-receipt text-lg"></i>
+        </div>
         <span class="text-[9px] mt-0.5">Riwayat</span>
       </button>
-      <button data-view="budgets" onclick="switchTab('budgets')" class="mobile-nav-btn nav-budgets flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-400 hover:text-white font-medium py-1 transition" title="Anggaran">
-        <i class="ph-bold ph-chart-pie-slice text-lg"></i>
+      <button data-view="budget" onclick="switchTab('budget')" class="nav-btn mobile-nav-item mobile-nav-btn nav-budgets nav-budget flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-500 font-medium py-1 transition" title="Anggaran">
+        <div class="nav-icon-wrapper flex items-center justify-center transition-all">
+          <i class="ph-bold ph-chart-pie-slice text-lg"></i>
+        </div>
         <span class="text-[9px] mt-0.5">Anggaran</span>
       </button>
 
@@ -652,16 +658,22 @@
         </button>
       </div>
 
-      <button data-view="analytics" onclick="switchTab('analytics')" class="mobile-nav-btn nav-analytics flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-400 hover:text-white font-medium py-1 transition" title="Analitik">
-        <i class="ph-bold ph-chart-line-up text-lg"></i>
+      <button data-view="analytics" onclick="switchTab('analytics')" class="nav-btn mobile-nav-item mobile-nav-btn nav-analytics flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-500 font-medium py-1 transition" title="Analitik">
+        <div class="nav-icon-wrapper flex items-center justify-center transition-all">
+          <i class="ph-bold ph-chart-line-up text-lg"></i>
+        </div>
         <span class="text-[9px] mt-0.5">Analitik</span>
       </button>
-      <button data-view="goals" onclick="switchTab('goals')" class="mobile-nav-btn nav-goals flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-400 hover:text-white font-medium py-1 transition" title="Celengan">
-        <i class="ph-bold ph-piggy-bank text-lg"></i>
+      <button data-view="savings" onclick="switchTab('savings')" class="nav-btn mobile-nav-item mobile-nav-btn nav-goals nav-savings flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-500 font-medium py-1 transition" title="Celengan">
+        <div class="nav-icon-wrapper flex items-center justify-center transition-all">
+          <i class="ph-bold ph-piggy-bank text-lg"></i>
+        </div>
         <span class="text-[9px] mt-0.5">Celengan</span>
       </button>
-      <button data-view="settings" onclick="switchTab('settings')" class="mobile-nav-btn nav-settings flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-400 hover:text-white font-medium py-1 transition" title="Setelan">
-        <i class="ph-bold ph-gear text-lg"></i>
+      <button data-view="settings" onclick="switchTab('settings')" class="nav-btn mobile-nav-item mobile-nav-btn nav-settings flex-1 flex flex-col items-center justify-center min-h-[48px] text-zinc-500 font-medium py-1 transition" title="Setelan">
+        <div class="nav-icon-wrapper flex items-center justify-center transition-all">
+          <i class="ph-bold ph-gear text-lg"></i>
+        </div>
         <span class="text-[9px] mt-0.5">Setelan</span>
       </button>
     </div>

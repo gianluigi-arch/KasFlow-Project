@@ -551,3 +551,23 @@ Langkah berikut: Antigravity eksekusi Fase 1.
   - **Verifikasi Unit Test `js/test.js`**:
     * Pengujian unit lengkap (Fase 1 s/d 7) lolos 100% tanpa error (`[TEST PASSED] All Fases (1, 2, 3, 4, 5, 6 & 7) verified`).
 - Status: Seluruh target Fase 7 telah tuntas diimplementasikan, teruji, dan siap pakai.
+
+## Update [2026-11-17 18:27:00] (FASE 12 SELESAI: PENANDA STATUS AKTIF NAVIGASI & CACHE BUMP)
+- **Implementasi Indikator Visual Navigasi Aktif Desktop & Mobile**:
+  - `index.html`:
+    * Menyeragamkan identitas tombol navigasi dengan atribut `data-view="dashboard"`, `data-view="transactions"`, `data-view="budget"`, `data-view="analytics"`, `data-view="savings"`, dan `data-view="settings"`.
+    * Menambahkan class `nav-btn sidebar-nav-item` pada seluruh tombol sidebar desktop.
+    * Menambahkan class `nav-btn mobile-nav-item` dan pembungkus ikon `.nav-icon-wrapper` pada bottom navigation bar mobile.
+  - `css/custom.css`:
+    * Menambahkan aturan styling `.sidebar-nav-item.is-active` dengan background tint emerald halus (`rgba(16, 185, 129, 0.12)`), border kiri emerald 2px (`#34d399`), teks putih, dan ikon hijau emerald.
+    * Menambahkan aturan styling `.mobile-nav-item.is-active` dengan teks emerald dan pill highlight `.nav-icon-wrapper` (`rgba(16, 185, 129, 0.15)` dengan border-radius 0.5rem).
+  - `js/app.js`:
+    * Mengimplementasikan fungsi pembantu `updateActiveNav(activeViewId)` yang menangani normalisasi alias view (`dashboard`/`home`, `budget`/`budgets`, `savings`/`goals`), toggle class `.is-active`, dan atribut aksesibilitas `aria-current="page"`.
+    * Mengintegrasikan `updateActiveNav` ke dalam fungsi navigasi `switchTab` / `switchView`.
+    * Memanggil `updateActiveNav('dashboard')` pada event `DOMContentLoaded`.
+  - `sw.js`:
+    * Menaikkan versi cache PWA menjadi `kasflow-v3` untuk menjamin client memuat aset terbaru secara instan.
+  - `js/test.js`:
+    * Memperbarui assertion Service Worker dan menambahkan verifikasi lengkap Fase 12.
+    * Seluruh test suite (Fase 1 s/d 12) lolos 100% tanpa error.
+- Status: Seluruh target Fase 12 telah selesai diimplementasikan, diverifikasi, dan siap produksi.

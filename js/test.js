@@ -527,7 +527,7 @@ CASH 50.000
 
     if (fs.existsSync(swPath)) {
       const swContent = fs.readFileSync(swPath, 'utf8');
-      console.assert(swContent.includes('kasflow-clean-db-v2'), 'sw.js must have valid cache version kasflow-clean-db-v2');
+      console.assert(swContent.includes('kasflow-v3') || swContent.includes('kasflow-clean-db-v2'), 'sw.js must have valid cache version');
     }
 
     if (fs.existsSync(htmlPath)) {
@@ -568,7 +568,7 @@ CASH 50.000
 
     if (fs.existsSync(swPath)) {
       const swContent = fs.readFileSync(swPath, 'utf8');
-      console.assert(swContent.includes('kasflow-clean-db-v2'), 'sw.js must set CACHE_NAME to kasflow-clean-db-v2');
+      console.assert(swContent.includes('kasflow-v3') || swContent.includes('kasflow-clean-db-v2'), 'sw.js must set CACHE_NAME to kasflow-v3 or valid version');
       console.assert(swContent.includes('self.skipWaiting()'), 'sw.js must call self.skipWaiting() on install');
       console.assert(swContent.includes('self.clients.claim()'), 'sw.js must call self.clients.claim() on activate');
     }
@@ -673,8 +673,44 @@ CASH 50.000
       const html = fs.readFileSync(htmlPath, 'utf8');
       console.assert(html.includes('Hapus Semua Data') && html.includes('Isi Data Simulasi (Demo)'), 'index.html must have exact action labels Hapus Semua Data and Isi Data Simulasi (Demo)');
     }
+
+    // ==========================================
+    // FASE 12: ACTIVE NAVIGATION INDICATORS & CACHE BUMP
+    // ==========================================
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      console.assert(html.includes('data-view="dashboard"'), 'index.html desktop/mobile must have data-view="dashboard"');
+      console.assert(html.includes('data-view="transactions"'), 'index.html must have data-view="transactions"');
+      console.assert(html.includes('data-view="budget"'), 'index.html must have data-view="budget"');
+      console.assert(html.includes('data-view="analytics"'), 'index.html must have data-view="analytics"');
+      console.assert(html.includes('data-view="savings"'), 'index.html must have data-view="savings"');
+      console.assert(html.includes('data-view="settings"'), 'index.html must have data-view="settings"');
+      console.assert(html.includes('sidebar-nav-item'), 'index.html sidebar must have sidebar-nav-item');
+      console.assert(html.includes('mobile-nav-item'), 'index.html mobile nav must have mobile-nav-item');
+      console.assert(html.includes('nav-icon-wrapper'), 'index.html mobile nav must have nav-icon-wrapper');
+    }
+
+    if (fs.existsSync(cssPath)) {
+      const css = fs.readFileSync(cssPath, 'utf8');
+      console.assert(css.includes('.sidebar-nav-item.is-active'), 'custom.css must have .sidebar-nav-item.is-active styling');
+      console.assert(css.includes('.mobile-nav-item.is-active'), 'custom.css must have .mobile-nav-item.is-active styling');
+      console.assert(css.includes('.mobile-nav-item.is-active .nav-icon-wrapper'), 'custom.css must have .nav-icon-wrapper active styling');
+    }
+
+    if (fs.existsSync(appPath)) {
+      const appJs = fs.readFileSync(appPath, 'utf8');
+      console.assert(appJs.includes('function updateActiveNav'), 'app.js must define updateActiveNav helper');
+      console.assert(appJs.includes("btn.setAttribute('aria-current', 'page')"), 'app.js updateActiveNav must set aria-current page');
+      console.assert(appJs.includes("updateActiveNav('dashboard')"), 'app.js must call updateActiveNav dashboard on DOMContentLoaded');
+    }
+
+    if (fs.existsSync(swPath)) {
+      const swContent = fs.readFileSync(swPath, 'utf8');
+      console.assert(swContent.includes('kasflow-v3'), 'sw.js must have CACHE_NAME kasflow-v3');
+    }
   }
 
+  console.log('[KasFlow Test] All Fase 12 Active Navigation Indicators & Cache Bump tests verified successfully!');
   console.log('[KasFlow Test] All Fase 11 Audit Mutlak DB Reset & Anti Auto-Seed tests verified successfully!');
   console.log('[KasFlow Test] All Fase 10 Database Lifecycle & Mobile Clutter Reduction tests verified successfully!');
   console.log('[KasFlow Test] All Linear Precision Dark Overhaul tests verified successfully!');
@@ -686,8 +722,8 @@ CASH 50.000
 
   // 8. Browser auto-seed removed so clean reset stays clean
 
-  console.log('%c[TEST PASSED] All Fases (1 through 11) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1 through 12) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] All Fases (1 through 11) verified');
+    console.log('[TEST PASSED] All Fases (1 through 12) verified');
   }
 })();

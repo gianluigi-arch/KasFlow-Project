@@ -173,3 +173,26 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .hero-card-pattern {
   background: #111214;
 }
+
+/* Navigation Active State (Desktop Sidebar & Mobile Bottom Bar) */
+.sidebar-nav-item.is-active {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.25) !important;
+  border-left: 2px solid #34d399 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+.sidebar-nav-item.is-active i {
+  color: #34d399 !important;
+}
+
+.mobile-nav-item.is-active {
+  color: #34d399 !important;
+  font-weight: 600 !important;
+}
+.mobile-nav-item.is-active .nav-icon-wrapper {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  border-radius: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  color: #34d399 !important;
+}

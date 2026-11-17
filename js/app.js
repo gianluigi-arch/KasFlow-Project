@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initApp();
   registerServiceWorker();
+  updateActiveNav('dashboard');
 });
 
 function initTheme() {
@@ -255,17 +256,46 @@ function setupEventListeners() {
 }
 
 /**
+ * Helper to update active navigation state
+ * Applies .is-active and aria-current="page" to active buttons on desktop sidebar and mobile bottom bar
+ */
+function updateActiveNav(activeViewId) {
+  // Normalize alias (dashboard <-> home, budget <-> budgets, savings <-> goals)
+  const normalized = (activeViewId === 'home' || activeViewId === 'dashboard') ? ['home', 'dashboard']
+    : (activeViewId === 'budgets' || activeViewId === 'budget') ? ['budgets', 'budget']
+    : (activeViewId === 'goals' || activeViewId === 'savings') ? ['goals', 'savings']
+    : [activeViewId];
+
+  const navButtons = document.querySelectorAll('[data-view]');
+  navButtons.forEach(btn => {
+    const view = btn.getAttribute('data-view');
+    const isTarget = normalized.includes(view);
+    btn.classList.toggle('is-active', isTarget);
+    if (isTarget) {
+      btn.setAttribute('aria-current', 'page');
+    } else {
+      btn.removeAttribute('aria-current');
+    }
+  });
+}
+
+/**
  * Tab Navigation Switcher
  */
 function switchTab(tabId) {
-  currentTab = tabId;
+  const panelId = (tabId === 'dashboard') ? 'home'
+    : (tabId === 'budget') ? 'budgets'
+    : (tabId === 'savings') ? 'goals'
+    : tabId;
+
+  currentTab = panelId;
 
   // Toggle View Panels
   const views = ['home', 'transactions', 'budgets', 'analytics', 'goals', 'settings'];
   views.forEach(v => {
     const el = document.getElementById(`view-${v}`);
     if (el) {
-      if (v === tabId) {
+      if (v === panelId) {
         el.classList.remove('hidden');
       } else {
         el.classList.add('hidden');
@@ -273,34 +303,21 @@ function switchTab(tabId) {
     }
   });
 
-  // Update Desktop Nav Active States
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.className = 'nav-btn w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 flex items-center space-x-2.5 transition';
-  });
-  const activeDesktopBtn = document.querySelector(`.nav-btn.nav-${tabId}`);
-  if (activeDesktopBtn) {
-    activeDesktopBtn.className = 'nav-btn nav-' + tabId + ' w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 flex items-center space-x-2.5 transition';
-  }
-
-  // Update Mobile Nav Active States
-  document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-    btn.className = 'mobile-nav-btn flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1';
-  });
-  const activeMobileBtn = document.querySelector(`.mobile-nav-btn.nav-${tabId}`);
-  if (activeMobileBtn) {
-    activeMobileBtn.className = 'mobile-nav-btn nav-' + tabId + ' flex-1 flex flex-col items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold py-1';
-  }
+  // Update Navigation Active Highlights
+  updateActiveNav(tabId);
 
   // Specific triggers
-  if (tabId === 'analytics' && typeof window.KasFlowAnalytics !== 'undefined') {
+  if (panelId === 'analytics' && typeof window.KasFlowAnalytics !== 'undefined') {
     window.KasFlowAnalytics.renderAnalytics();
   }
-  if (tabId === 'goals') {
+  if (panelId === 'goals') {
     renderGoals();
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+const switchView = switchTab;
 
 /**
  * Modal Visibility & Pointer Event Helpers
@@ -1406,6 +1423,8 @@ if (typeof window !== 'undefined') {
   window.closeTxModal = closeTxModal;
   window.showNotificationToast = showNotificationToast;
   window.switchTab = switchTab;
+  window.switchView = switchView;
+  window.updateActiveNav = updateActiveNav;
   window.filterTx = filterTx;
   window.setTxType = setTxType;
   window.handleSaveTx = handleSaveTx;
