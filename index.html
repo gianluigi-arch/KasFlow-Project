@@ -10,6 +10,11 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="apple-touch-icon" href="icons/icon.svg">
 
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -17,6 +22,10 @@
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'sans-serif'],
+          },
           colors: {
             brand: {
               50: '#ecfdf5',
@@ -191,102 +200,85 @@
       <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-safe flex-1">
 
         <!-- ========================================== -->
-        <!-- View: Dashboard / Home                     -->
+        <!-- View: Dashboard / Home (Bento Grid)        -->
         <!-- ========================================== -->
         <section id="view-home" class="view-panel space-y-6">
 
-          <!-- Cards Summary Grid: Hero Balance Card + Pemasukan & Pengeluaran -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Bento Top Grid (12 cols on lg) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             
-            <!-- Hero Balance Card (Debit / Premium Fintech Style, 6 cols on lg) -->
-            <div class="lg:col-span-6 relative rounded-2xl p-6 text-white border border-zinc-200/20 dark:border-zinc-800 shadow-md card-hover overflow-hidden hero-card-pattern flex flex-col justify-between min-h-[170px] transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90">
+            <!-- Bento Left-Top: Hero Card Saldo + Metrik Kas (7 cols on lg) -->
+            <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+              
+              <!-- Hero Balance Card (Debit / Premium Fintech Style) -->
+              <div class="relative rounded-2xl p-6 text-white border border-zinc-200/20 dark:border-zinc-800 shadow-md card-hover overflow-hidden hero-card-pattern flex flex-col justify-between min-h-[180px] transition-all duration-300 hover:border-emerald-500/30">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center space-x-2">
+                      <i class="ph-bold ph-credit-card text-emerald-400 text-base"></i>
+                      <span class="text-xs uppercase font-semibold tracking-wider text-zinc-400">Sisa Saldo Kas</span>
+                    </div>
+                    <div id="cash-health-pill">
+                      <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span>Kondisi Kas Sehat</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div id="stat-balance" class="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-zinc-50 font-heading">
+                    Rp 0
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-zinc-400">
+                  <div class="flex items-center space-x-1.5">
+                    <i class="ph-bold ph-calendar-blank text-emerald-400"></i>
+                    <span id="current-month-label">November 2026</span>
+                  </div>
+                  <span class="text-[11px] text-zinc-400 font-mono">KasFlow Smart Wallet</span>
+                </div>
+              </div>
+
+              <!-- Sub-Grid: Pemasukan & Pengeluaran Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Total Pemasukan Card -->
+                <div class="bg-white dark:bg-[#121215] rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-xs card-hover flex flex-col justify-between transition-all duration-300 hover:border-emerald-500/30">
+                  <div>
+                    <div class="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-2">
+                      <span class="text-xs uppercase font-semibold tracking-wider">Pemasukan</span>
+                      <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i class="ph-bold ph-arrow-down-left text-base"></i>
+                      </div>
+                    </div>
+                    <div id="stat-income" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight tabular-nums mt-1 font-heading">Rp 0</div>
+                  </div>
+                  <div class="mt-3 text-xs text-zinc-400 dark:text-zinc-500">Pemasukan terakumulasi</div>
+                </div>
+
+                <!-- Total Pengeluaran Card -->
+                <div class="bg-white dark:bg-[#121215] rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-xs card-hover flex flex-col justify-between transition-all duration-300 hover:border-emerald-500/30">
+                  <div>
+                    <div class="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-2">
+                      <span class="text-xs uppercase font-semibold tracking-wider">Pengeluaran</span>
+                      <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                        <i class="ph-bold ph-arrow-up-right text-base"></i>
+                      </div>
+                    </div>
+                    <div id="stat-expense" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight tabular-nums mt-1 font-heading">Rp 0</div>
+                  </div>
+                  <div id="stat-budget-usage" class="mt-3 text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">0% dari pagu bulanan</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bento Right-Top: Ringkasan Anggaran & Peringatan Ambang (5 cols on lg) -->
+            <div class="lg:col-span-5 bg-white dark:bg-[#121215] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs p-5 transition-all duration-300 hover:border-emerald-500/30 flex flex-col justify-between">
               <div>
-                <div class="flex items-center justify-between mb-3">
-                  <div class="flex items-center space-x-2">
-                    <i class="ph-bold ph-credit-card text-emerald-400 text-base"></i>
-                    <span class="text-xs uppercase font-semibold tracking-wider text-zinc-400">Sisa Saldo Kas</span>
-                  </div>
-                  <div id="cash-health-pill">
-                    <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                      <span>Kondisi Kas Sehat</span>
-                    </span>
-                  </div>
-                </div>
-
-                <div id="stat-balance" class="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-zinc-50">
-                  Rp 0
-                </div>
-              </div>
-
-              <div class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-zinc-400">
-                <div class="flex items-center space-x-1.5">
-                  <i class="ph-bold ph-calendar-blank text-emerald-400"></i>
-                  <span id="current-month-label">November 2026</span>
-                </div>
-                <span class="text-[11px] text-zinc-400 font-mono">KasFlow Smart Wallet</span>
-              </div>
-            </div>
-
-            <!-- Total Pemasukan Card (3 cols on lg) -->
-            <div class="lg:col-span-3 bg-white dark:bg-[#121215] rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-xs card-hover flex flex-col justify-between transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90">
-              <div>
-                <div class="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-2">
-                  <span class="text-xs uppercase font-semibold tracking-wider">Pemasukan</span>
-                  <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                    <i class="ph-bold ph-arrow-down-left text-base"></i>
-                  </div>
-                </div>
-                <div id="stat-income" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight tabular-nums mt-1">Rp 0</div>
-              </div>
-              <div class="mt-4 text-xs text-zinc-400 dark:text-zinc-500">Pemasukan terakumulasi</div>
-            </div>
-
-            <!-- Total Pengeluaran Card (3 cols on lg) -->
-            <div class="lg:col-span-3 bg-white dark:bg-[#121215] rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-xs card-hover flex flex-col justify-between transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90">
-              <div>
-                <div class="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-2">
-                  <span class="text-xs uppercase font-semibold tracking-wider">Pengeluaran</span>
-                  <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                    <i class="ph-bold ph-arrow-up-right text-base"></i>
-                  </div>
-                </div>
-                <div id="stat-expense" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight tabular-nums mt-1">Rp 0</div>
-              </div>
-              <div id="stat-budget-usage" class="mt-4 text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">0% dari pagu bulanan</div>
-            </div>
-          </div>
-
-          <!-- Two-Column Grid: Transaksi Terakhir & Indikator Anggaran -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-            <!-- Left: Transaksi Terakhir (6 cols on Desktop) -->
-            <div class="lg:col-span-6 space-y-4">
-              <div class="bg-white dark:bg-[#121215] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs p-5 transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90">
-                <div class="flex items-center justify-between mb-3 pb-2 border-b border-zinc-100 dark:border-zinc-800/80">
-                  <div class="flex items-center space-x-2">
-                    <i class="ph-bold ph-clock-counter-clockwise text-emerald-600 dark:text-emerald-400 text-base"></i>
-                    <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Transaksi Terakhir</h2>
-                  </div>
-                  <button onclick="switchTab('transactions')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
-                    Lihat Semua
-                  </button>
-                </div>
-
-                <!-- List Container -->
-                <div id="recent-transactions-list" class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-                  <!-- Rendered via js/app.js -->
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: Status Anggaran & Peringatan (6 cols on Desktop) -->
-            <div class="lg:col-span-6 space-y-4">
-              <div class="bg-white dark:bg-[#121215] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs p-5 transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90">
                 <div class="flex items-center justify-between mb-3 pb-2 border-b border-zinc-100 dark:border-zinc-800/80">
                   <div class="flex items-center space-x-2">
                     <i class="ph-bold ph-chart-pie-slice text-emerald-600 dark:text-emerald-400 text-base"></i>
-                    <h2 class="text-sm font-bold text-zinc-900 dark:text-white">Indikator Anggaran</h2>
+                    <h2 class="text-sm font-bold text-zinc-900 dark:text-white font-heading">Pagu & Indikator Anggaran</h2>
                   </div>
                   <button onclick="switchTab('budgets')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
                     Atur Pagu
@@ -316,6 +308,38 @@
                   <!-- Rendered via js/app.js -->
                 </div>
               </div>
+
+              <div class="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>Pengeluaran terkontrol rapi</span>
+                <button onclick="switchTab('budgets')" class="text-emerald-500 hover:text-emerald-400 font-semibold inline-flex items-center space-x-1">
+                  <span>Rincian</span>
+                  <i class="ph-bold ph-caret-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento Bottom Row: Transaksi Terakhir (Lega 12 cols) -->
+          <div class="bg-white dark:bg-[#121215] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs p-5 sm:p-6 transition-all duration-300 hover:border-emerald-500/30">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100 dark:border-zinc-800/80">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <i class="ph-bold ph-clock-counter-clockwise text-lg"></i>
+                </div>
+                <div>
+                  <h2 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white font-heading">Riwayat Transaksi Terakhir</h2>
+                  <p class="text-xs text-zinc-500 dark:text-zinc-400">Pencatatan real-time pengeluaran & pemasukan keluarga</p>
+                </div>
+              </div>
+              <button onclick="switchTab('transactions')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center space-x-1">
+                <span>Buka Riwayat Penuh</span>
+                <i class="ph-bold ph-arrow-right"></i>
+              </button>
+            </div>
+
+            <!-- List Container -->
+            <div id="recent-transactions-list" class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+              <!-- Rendered via js/app.js -->
             </div>
           </div>
         </section>
@@ -527,38 +551,50 @@
     </div>
   </div>
 
+  <!-- Quick Action Speed Dial / Sheet for Mobile FAB -->
+  <div id="mobile-quick-actions" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end justify-center pb-24 px-4 transition-opacity" onclick="if(event.target===this) toggleMobileQuickActions(false)">
+    <div class="w-full max-w-xs bg-slate-900/95 border border-slate-800 rounded-2xl p-4 shadow-2xl flex items-center justify-around space-x-2">
+      <button id="btn-voice-mobile" data-open-modal="modal-voice" onclick="window.KasFlowVoice.startListening(); toggleMobileQuickActions(false);" class="flex-1 flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 min-h-[48px] transition active:scale-95" title="Input Suara">
+        <i class="ph-bold ph-microphone text-2xl"></i>
+        <span class="text-[10px] font-semibold mt-1">Suara</span>
+      </button>
+      <button id="btn-ocr-mobile" data-open-modal="modal-ocr" onclick="triggerScanReceipt(); toggleMobileQuickActions(false);" class="flex-1 flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 min-h-[48px] transition active:scale-95" title="Scan Struk">
+        <i class="ph-bold ph-camera text-2xl"></i>
+        <span class="text-[10px] font-semibold mt-1">Struk OCR</span>
+      </button>
+      <button id="btn-manual-mobile" data-open-modal="modal-manual" onclick="openTxModal(); toggleMobileQuickActions(false);" class="flex-1 flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 min-h-[48px] transition active:scale-95" title="Catat Manual">
+        <i class="ph-bold ph-plus-circle text-2xl"></i>
+        <span class="text-[10px] font-semibold mt-1">Manual</span>
+      </button>
+    </div>
+  </div>
+
   <!-- ========================================== -->
   <!-- Mobile Bottom Navigation Bar (< 1024px)    -->
   <!-- ========================================== -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-zinc-950/90 backdrop-blur-md border-t border-zinc-200/80 dark:border-zinc-800 z-30 shadow-lg bottom-safe">
-    <div class="flex items-center justify-around h-16 px-1 relative">
-      <button data-view="home" onclick="switchTab('home')" class="mobile-nav-btn nav-home flex-1 flex flex-col items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold py-1">
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-900/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-800 shadow-lg bottom-safe">
+    <div class="flex items-center justify-around h-16 px-2 relative">
+      <button data-view="home" onclick="switchTab('home')" class="mobile-nav-btn nav-home flex-1 flex flex-col items-center justify-center min-h-[48px] min-w-[48px] text-emerald-400 font-semibold py-1 transition" title="Dashboard">
         <i class="ph-bold ph-house text-xl"></i>
         <span class="text-[10px] mt-0.5">Home</span>
       </button>
-      <button data-view="transactions" onclick="switchTab('transactions')" class="mobile-nav-btn nav-transactions flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
+      <button data-view="transactions" onclick="switchTab('transactions')" class="mobile-nav-btn nav-transactions flex-1 flex flex-col items-center justify-center min-h-[48px] min-w-[48px] text-slate-400 hover:text-slate-200 font-medium py-1 transition" title="Riwayat">
         <i class="ph-bold ph-receipt text-xl"></i>
         <span class="text-[10px] mt-0.5">Riwayat</span>
       </button>
 
-      <!-- Center Action Buttons: Voice Mic + OCR Camera + Manual FAB -->
-      <div class="flex items-center justify-center -mt-6 space-x-1.5 px-0.5">
-        <button id="btn-voice-mobile" data-open-modal="modal-voice" onclick="window.KasFlowVoice.startListening()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/30 active:scale-95 transition transform" title="Input Suara">
-          <i class="ph-bold ph-microphone text-lg"></i>
-        </button>
-        <button id="btn-ocr-mobile" data-open-modal="modal-ocr" onclick="triggerScanReceipt()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/30 active:scale-95 transition transform" title="Scan Struk">
-          <i class="ph-bold ph-camera text-lg"></i>
-        </button>
-        <button id="btn-manual-mobile" data-open-modal="modal-manual" onclick="openTxModal()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30 active:scale-95 transition transform" title="Catat Manual">
-          <i class="ph-bold ph-plus text-xl"></i>
+      <!-- Center Action Button (Prominent Center FAB) -->
+      <div class="flex items-center justify-center px-2">
+        <button id="btn-center-fab" onclick="toggleMobileQuickActions()" class="-translate-y-5 shadow-lg shadow-emerald-500/30 rounded-full h-14 w-14 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center transition-transform transform" title="Aksi Transaksi Cepat">
+          <i class="ph-bold ph-plus text-2xl transition-transform duration-200"></i>
         </button>
       </div>
 
-      <button data-view="analytics" onclick="switchTab('analytics')" class="mobile-nav-btn nav-analytics flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
+      <button data-view="analytics" onclick="switchTab('analytics')" class="mobile-nav-btn nav-analytics flex-1 flex flex-col items-center justify-center min-h-[48px] min-w-[48px] text-slate-400 hover:text-slate-200 font-medium py-1 transition" title="Analitik">
         <i class="ph-bold ph-chart-line-up text-xl"></i>
         <span class="text-[10px] mt-0.5">Analitik</span>
       </button>
-      <button data-view="settings" onclick="switchTab('settings')" class="mobile-nav-btn nav-settings flex-1 flex flex-col items-center justify-center text-zinc-400 font-medium py-1">
+      <button data-view="settings" onclick="switchTab('settings')" class="mobile-nav-btn nav-settings flex-1 flex flex-col items-center justify-center min-h-[48px] min-w-[48px] text-slate-400 hover:text-slate-200 font-medium py-1 transition" title="Pengaturan">
         <i class="ph-bold ph-gear text-xl"></i>
         <span class="text-[10px] mt-0.5">Setelan</span>
       </button>
@@ -570,10 +606,12 @@
   <!-- ========================================== -->
 
   <!-- Voice Listening Overlay Modal -->
-  <div id="voice-overlay" data-modal="voice" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="voice-overlay" data-modal="voice" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
     <div id="modal-voice" class="contents"></div>
     <div id="modalVoice" class="contents"></div>
-    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content text-center space-y-5">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-zinc-900 border-t md:border border-zinc-800 p-6 shadow-2xl pointer-events-auto modal-content text-center space-y-5">
+      <!-- Mobile Drawer Pull Indicator -->
+      <div class="w-12 h-1 bg-zinc-700 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
       <div class="flex justify-between items-center text-xs text-zinc-400">
         <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-rose-950/50 text-rose-400 font-semibold border border-rose-900/50">
           <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
@@ -612,10 +650,12 @@
   </div>
 
   <!-- OCR Receipt Processing Modal -->
-  <div id="ocr-modal" data-modal="ocr" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="ocr-modal" data-modal="ocr" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
     <div id="modal-ocr" class="contents"></div>
     <div id="modalOCR" class="contents"></div>
-    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content text-center space-y-4">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-zinc-900 border-t md:border border-zinc-800 p-6 shadow-2xl pointer-events-auto modal-content text-center space-y-4">
+      <!-- Mobile Drawer Pull Indicator -->
+      <div class="w-12 h-1 bg-zinc-700 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
       <div class="flex justify-between items-center text-xs text-zinc-400">
         <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-950/50 text-blue-400 font-semibold border border-blue-900/50">
           <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
@@ -650,10 +690,13 @@
   </div>
 
   <!-- Quick / Review Transaction Modal -->
-  <div id="tx-modal" data-modal="manual" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="tx-modal" data-modal="manual" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
     <div id="modal-manual" class="contents"></div>
     <div id="modalTransaction" class="contents"></div>
-    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+    <div id="modal-expense" class="contents"></div>
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-zinc-900 border-t md:border border-zinc-800 p-6 shadow-2xl pointer-events-auto modal-content">
+      <!-- Mobile Drawer Pull Indicator -->
+      <div class="w-12 h-1 bg-zinc-700 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <div class="flex items-center space-x-2">
           <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
@@ -747,9 +790,12 @@
   </div>
 
   <!-- Modal Tambah Target Impian -->
-  <div id="goal-modal" data-modal="goal" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="goal-modal" data-modal="goal" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
     <div id="modalTargetPiggy" class="contents"></div>
-    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+    <div id="modal-savings" class="contents"></div>
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-zinc-900 border-t md:border border-zinc-800 p-6 shadow-2xl pointer-events-auto modal-content">
+      <!-- Mobile Drawer Pull Indicator -->
+      <div class="w-12 h-1 bg-zinc-700 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <h3 class="text-sm font-bold text-white">Tambah Target Celengan</h3>
         <button type="button" data-close-modal="goal-modal" onclick="closeGoalModal()" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
@@ -784,8 +830,10 @@
   </div>
 
   <!-- Modal Setor Tabungan Celengan -->
-  <div id="deposit-modal" data-modal="deposit" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+  <div id="deposit-modal" data-modal="deposit" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-zinc-900 border-t md:border border-zinc-800 p-6 shadow-2xl pointer-events-auto modal-content">
+      <!-- Mobile Drawer Pull Indicator -->
+      <div class="w-12 h-1 bg-zinc-700 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <h3 class="text-sm font-bold text-white">Setor ke Celengan</h3>
         <button type="button" data-close-modal="deposit-modal" onclick="closeDepositModal()" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
@@ -810,10 +858,12 @@
   </div>
 
   <!-- Modal Budget -->
-  <div id="budget-modal" data-modal="budget" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="budget-modal" data-modal="budget" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
     <div id="modal-budget" class="contents"></div>
     <div id="modalBudgetSettings" class="contents"></div>
-    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-zinc-900 border-t md:border border-zinc-800 p-6 shadow-2xl pointer-events-auto modal-content">
+      <!-- Mobile Drawer Pull Indicator -->
+      <div class="w-12 h-1 bg-zinc-700 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <h3 class="text-sm font-bold text-white">Kelola Pagu Anggaran</h3>
         <button type="button" data-close-modal="budget-modal" onclick="closeModal('budget-modal')" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
@@ -827,9 +877,11 @@
   </div>
 
   <!-- Modal Export / Backup Restore -->
-  <div id="modalExport" data-modal="export" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modalExport" data-modal="export" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
     <div id="export-modal" class="contents"></div>
-    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-zinc-900 border-t md:border border-zinc-800 p-6 shadow-2xl pointer-events-auto modal-content">
+      <!-- Mobile Drawer Pull Indicator -->
+      <div class="w-12 h-1 bg-zinc-700 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <h3 class="text-sm font-bold text-white">Ekspor & Cadangkan Data</h3>
         <button type="button" data-close-modal="modalExport" onclick="closeModal('modalExport')" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">

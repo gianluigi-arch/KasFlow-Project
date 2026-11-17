@@ -317,12 +317,14 @@ function resolveModal(modalId) {
       'modal-ocr': 'ocr-modal',
       'modalOCR': 'ocr-modal',
       'modal-manual': 'tx-modal',
+      'modal-expense': 'tx-modal',
       'transaction-modal': 'tx-modal',
       'modalTransaction': 'tx-modal',
       'modal-budget': 'budget-modal',
       'budget-modal': 'budget-modal',
       'modalBudgetSettings': 'budget-modal',
       'modalTargetPiggy': 'goal-modal',
+      'modal-savings': 'goal-modal',
       'goal-modal': 'goal-modal',
       'deposit-modal': 'deposit-modal',
       'modalExport': 'modalExport',
@@ -388,6 +390,23 @@ function closeAllModals() {
   if (typeof window !== 'undefined' && window.KasFlowVoice && typeof window.KasFlowVoice.stopListening === 'function') {
     window.KasFlowVoice.stopListening();
   }
+}
+
+/**
+ * Toggle Mobile Quick Actions FAB Sheet
+ */
+function toggleMobileQuickActions(show) {
+  const el = document.getElementById('mobile-quick-actions');
+  if (!el) return;
+  if (typeof show === 'boolean') {
+    if (show) el.classList.remove('hidden');
+    else el.classList.add('hidden');
+  } else {
+    el.classList.toggle('hidden');
+  }
+}
+if (typeof window !== 'undefined') {
+  window.toggleMobileQuickActions = toggleMobileQuickActions;
 }
 
 /**

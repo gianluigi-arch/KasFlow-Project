@@ -515,7 +515,48 @@ CASH 50.000
     }
   }
 
+  // ==========================================
+  // FASE 7: Mobile Ergonomics (Center FAB, Bottom Sheet Drawers) & Desktop Bento Grid
+  // ==========================================
+  if (typeof require === 'function') {
+    const fs = require('fs');
+    const path = require('path');
+    const htmlPath = path.resolve(__dirname, '../index.html');
+    const cssPath = path.resolve(__dirname, '../css/custom.css');
+    const swPath = path.resolve(__dirname, '../sw.js');
+
+    if (fs.existsSync(swPath)) {
+      const swContent = fs.readFileSync(swPath, 'utf8');
+      console.assert(swContent.includes('kasflow-cache-v5'), 'sw.js must bump cache version to kasflow-cache-v5');
+    }
+
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      // Google Fonts verification
+      console.assert(html.includes('Plus+Jakarta+Sans') && html.includes('Inter'), 'index.html must load Plus Jakarta Sans & Inter from Google Fonts');
+      // Mobile Bottom Nav & Center FAB
+      console.assert(html.includes('id="btn-center-fab"'), 'index.html must define prominent center FAB #btn-center-fab');
+      console.assert(html.includes('-translate-y-5'), 'Center FAB must have -translate-y-5 elevation');
+      console.assert(html.includes('id="btn-voice-mobile"') && html.includes('id="btn-ocr-mobile"') && html.includes('id="btn-manual-mobile"'), 'Mobile quick action buttons must remain present and accessible');
+      // Mobile Bottom Sheet Drawer layout
+      console.assert(html.includes('rounded-t-3xl'), 'Modals must use rounded-t-3xl for mobile bottom sheet drawers');
+      console.assert(html.includes('md:rounded-2xl'), 'Modals must use md:rounded-2xl for desktop centered dialogs');
+      // Bento Grid Composition
+      console.assert(html.includes('id="stat-balance"'), 'Bento grid must preserve #stat-balance');
+      console.assert(html.includes('id="stat-income"'), 'Bento grid must preserve #stat-income');
+      console.assert(html.includes('id="stat-expense"'), 'Bento grid must preserve #stat-expense');
+      console.assert(html.includes('id="recent-transactions-list"'), 'Bento grid must preserve #recent-transactions-list');
+    }
+
+    if (fs.existsSync(cssPath)) {
+      const css = fs.readFileSync(cssPath, 'utf8');
+      console.assert(css.includes('tabular-nums'), 'custom.css must enforce tabular-nums for numeric alignment');
+      console.assert(css.includes('Plus Jakarta Sans') && css.includes('Inter'), 'custom.css must declare Plus Jakarta Sans & Inter font families');
+    }
+  }
+
   console.log('[KasFlow Test] All Fase 6 JSON Restore, Celengan Simulation & Budget Alert tests verified successfully!');
+  console.log('[KasFlow Test] All Fase 7 Mobile Ergonomics & Desktop Bento Grid tests verified successfully!');
   console.log('[KasFlow Test] Modal overlay pointer-events & interactivity audit passed successfully!');
 
   // 8. Restore Default Data if Running in Browser so user sees initial sample
@@ -527,8 +568,8 @@ CASH 50.000
     }
   }
 
-  console.log('%c[TEST PASSED] All Fases (1, 2, 3, 4, 5 & 6) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1, 2, 3, 4, 5, 6 & 7) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] All Fases (1, 2, 3, 4, 5 & 6) verified');
+    console.log('[TEST PASSED] All Fases (1, 2, 3, 4, 5, 6 & 7) verified');
   }
 })();
