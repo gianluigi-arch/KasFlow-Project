@@ -29,10 +29,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initTheme() {
   const savedTheme = localStorage.getItem('kasflow_theme');
-  if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-    document.documentElement.classList.add('dark');
-  } else {
+  if (savedTheme === 'light') {
     document.documentElement.classList.remove('dark');
+  } else {
+    document.documentElement.classList.add('dark');
   }
 }
 
@@ -110,6 +110,25 @@ function setupEventListeners() {
   const dateInput = document.getElementById('tx-input-date');
   if (dateInput) {
     dateInput.value = new Date().toISOString().split('T')[0];
+  }
+
+  // Interactive Spotlight Glow
+  const spotlight = document.getElementById('interactive-spotlight');
+  if (spotlight) {
+    let rafId = null;
+    const moveGlow = (x, y) => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        spotlight.style.opacity = '1';
+        spotlight.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      });
+    };
+    window.addEventListener('mousemove', (e) => moveGlow(e.clientX, e.clientY), { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) {
+        moveGlow(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
   }
 }
 
@@ -478,10 +497,10 @@ function renderGoals() {
   const goals = window.KasFlowDB.getGoals();
   if (goals.length === 0) {
     container.innerHTML = `
-      <div class="col-span-full py-12 text-center text-slate-400 dark:text-slate-500">
+      <div class="col-span-full py-12 text-center text-zinc-400 dark:text-zinc-500">
         <i class="ph-bold ph-piggy-bank text-4xl mb-2 inline-block"></i>
         <p class="text-sm">Belum ada target celengan.</p>
-        <button onclick="openGoalModal()" class="mt-2 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+        <button onclick="openGoalModal()" class="mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
           Buat Target Pertama
         </button>
       </div>
@@ -494,40 +513,40 @@ function renderGoals() {
     const isCompleted = g.currentAmount >= g.targetAmount;
 
     return `
-      <div class="p-5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex flex-col justify-between">
+      <div class="p-5 bg-white dark:bg-[#121215] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-xs flex flex-col justify-between transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90">
         <div>
           <div class="flex items-start justify-between">
             <div>
-              <h3 class="text-base font-bold text-slate-800 dark:text-white">${escapeHtml(g.name)}</h3>
-              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Tenggat: <span class="font-medium text-slate-700 dark:text-slate-300">${g.deadline || '-'}</span> (${plan.remainingDays} hari lagi)
+              <h3 class="text-base font-bold text-zinc-900 dark:text-white">${escapeHtml(g.name)}</h3>
+              <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                Tenggat: <span class="font-medium text-zinc-700 dark:text-zinc-300">${g.deadline || '-'}</span> (${plan.remainingDays} hari lagi)
               </div>
             </div>
-            <button onclick="handleDeleteGoal('${g.id}')" class="text-slate-400 hover:text-rose-500 p-1 transition" title="Hapus Target">
+            <button onclick="handleDeleteGoal('${g.id}')" class="text-zinc-400 hover:text-rose-500 p-1 transition" title="Hapus Target">
               <i class="ph-bold ph-trash text-base"></i>
             </button>
           </div>
 
           <div class="mt-4 flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 dark:text-slate-400">Terkumpul</span>
+            <span class="text-zinc-500 dark:text-zinc-400">Terkumpul</span>
             <div class="text-right">
-              <span class="text-sm font-bold text-brand-600 dark:text-brand-400">${window.KasFlowDB.formatRupiah(g.currentAmount)}</span>
-              <span class="text-slate-400 text-[11px]">/ ${window.KasFlowDB.formatRupiah(g.targetAmount)}</span>
+              <span class="text-sm font-bold text-emerald-600 dark:text-emerald-400">${window.KasFlowDB.formatRupiah(g.currentAmount)}</span>
+              <span class="text-zinc-400 text-[11px]">/ ${window.KasFlowDB.formatRupiah(g.targetAmount)}</span>
             </div>
           </div>
 
           <!-- Progress Bar -->
-          <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5 mt-2 overflow-hidden">
-            <div class="bg-brand-500 h-2.5 rounded-full transition-all duration-500" style="width: ${plan.progressPercent}%"></div>
+          <div class="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-2 mt-2 overflow-hidden">
+            <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: ${plan.progressPercent}%"></div>
           </div>
-          <div class="flex justify-between items-center text-[11px] text-slate-400 mt-1">
+          <div class="flex justify-between items-center text-[11px] text-zinc-400 mt-1">
             <span>${plan.progressPercent}% Tercapai</span>
             <span>Sisa: ${window.KasFlowDB.formatRupiah(plan.remainingAmount)}</span>
           </div>
         </div>
 
         <!-- Recommendation Banner & Action -->
-        <div class="mt-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2">
+        <div class="mt-5 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-2">
           ${isCompleted ? `
             <span class="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-bold flex items-center space-x-1">
               <i class="ph-bold ph-check-circle"></i>
@@ -535,11 +554,11 @@ function renderGoals() {
             </span>
           ` : `
             <div class="text-xs">
-              <div class="text-[10px] uppercase font-semibold text-slate-400">Rekomendasi Nabung</div>
-              <div class="font-bold text-slate-800 dark:text-white">${window.KasFlowDB.formatRupiah(plan.dailyRecommendation)} <span class="font-normal text-[10px] text-slate-400">/ hari</span></div>
+              <div class="text-[10px] uppercase font-semibold text-zinc-400">Rekomendasi Nabung</div>
+              <div class="font-bold text-zinc-900 dark:text-white">${window.KasFlowDB.formatRupiah(plan.dailyRecommendation)} <span class="font-normal text-[10px] text-zinc-400">/ hari</span></div>
             </div>
           `}
-          <button onclick="openDepositModal('${g.id}', '${escapeHtml(g.name)}')" class="px-3.5 py-1.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs rounded-xl shadow-sm transition active:scale-95 shrink-0 flex items-center space-x-1">
+          <button onclick="openDepositModal('${g.id}', '${escapeHtml(g.name)}')" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition active:scale-95 shrink-0 flex items-center space-x-1">
             <i class="ph-bold ph-hand-coins"></i>
             <span>Setor</span>
           </button>
@@ -801,7 +820,7 @@ function renderBudgetIndicators() {
     }
 
     return `
-      <div class="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#121215] shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition flex flex-col justify-between">
+      <div class="p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#121215] shadow-xs transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center space-x-2 min-w-0">

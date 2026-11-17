@@ -4,7 +4,7 @@
   --primary: #10b981;
   --primary-dark: #059669;
   --primary-light: #d1fae5;
-  --bg-dark: #09090b;
+  --bg-dark: #050608;
   --card-dark: #121215;
   --border-dark: rgba(255, 255, 255, 0.07);
 }
@@ -123,7 +123,7 @@ html.dark {
   color-scheme: dark;
 }
 html.dark body {
-  background-color: #09090b;
+  background-color: #050608;
   color: #f4f4f5;
 }
 html.dark ::-webkit-scrollbar-thumb {

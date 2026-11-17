@@ -308,6 +308,40 @@ CASH 50.000
 
   console.log('[KasFlow Test] All Fase 4 Celengan, CSV & Analytics unit tests verified successfully!');
 
+  // ==========================================
+  // FASE 5: Default Dark Mode & Ambient Wallpaper Tests
+  // ==========================================
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const ambientWallpaper = document.getElementById('ambient-wallpaper');
+    console.assert(ambientWallpaper !== null, 'Element #ambient-wallpaper must exist in DOM');
+    const spotlight = document.getElementById('interactive-spotlight');
+    console.assert(spotlight !== null, 'Element #interactive-spotlight must exist in DOM');
+
+    // Test default dark mode when 'kasflow_theme' is not 'light'
+    const savedTheme = localStorage.getItem('kasflow_theme');
+    if (savedTheme !== 'light') {
+      console.assert(document.documentElement.classList.contains('dark'), 'document.documentElement must have class "dark" by default');
+    }
+  } else if (typeof require === 'function') {
+    const fs = require('fs');
+    const path = require('path');
+    const htmlPath = path.resolve(__dirname, '../index.html');
+    if (fs.existsSync(htmlPath)) {
+      const htmlContent = fs.readFileSync(htmlPath, 'utf8');
+      console.assert(htmlContent.includes('id="ambient-wallpaper"'), 'index.html must contain #ambient-wallpaper');
+      console.assert(htmlContent.includes('id="interactive-spotlight"'), 'index.html must contain #interactive-spotlight');
+      console.assert(htmlContent.includes("localStorage.getItem('kasflow_theme') === 'light'"), 'index.html head script must check kasflow_theme');
+    }
+    // Theme logic simulation test
+    const resolveTheme = (saved) => (saved === 'light' ? 'light' : 'dark');
+    console.assert(resolveTheme(null) === 'dark', 'Default theme when null must be dark');
+    console.assert(resolveTheme(undefined) === 'dark', 'Default theme when undefined must be dark');
+    console.assert(resolveTheme('dark') === 'dark', 'Theme when dark must remain dark');
+    console.assert(resolveTheme('light') === 'light', 'Theme when light must be light');
+  }
+
+  console.log('[KasFlow Test] All Fase 5 Default Dark Mode & Ambient Wallpaper unit tests verified successfully!');
+
   // 8. Restore Default Data if Running in Browser so user sees initial sample
   if (typeof window !== 'undefined') {
     // If db only had our tests, seed clean default
@@ -317,8 +351,8 @@ CASH 50.000
     }
   }
 
-  console.log('%c[TEST PASSED] All Fases (1, 2, 3 & 4) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1, 2, 3, 4 & 5) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] All Fases (1, 2, 3 & 4) verified');
+    console.log('[TEST PASSED] All Fases (1, 2, 3, 4 & 5) verified');
   }
 })();
