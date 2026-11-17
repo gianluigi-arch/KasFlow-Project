@@ -1,3 +1,10 @@
+## Update [2026-11-17 15:54:25] (BOSS_INTERRUPT)
+Owner minta perombakan antarmuka fintech total. Logika JS (`app.js`, `db.js`, `voice.js`, `ocr.js`, `analytics.js`) aman, tidak diubah.
+Kebutuhan: Riset UI skill, tipografi modern Plus Jakarta Sans + Inter (`tabular-nums`), mobile thumb navigation + FAB + bottom sheet drawer, desktop bento grid, wallpaper gelap tetap hidup, bump cache `sw.js`.
+Langkah lanjut: Kirim prompt eksekusi ke Antigravity.
+
+---
+
 ## Update [2026-11-17 15:07:28] (REVIEW)
 Antigravity perbaiki konflik CSS visibilitas desktop.
 Penyebab: Rule `.hidden` di `css/custom.css` pakai `!important`. Aturan timpa utility responsif Tailwind `hidden lg:flex`.
