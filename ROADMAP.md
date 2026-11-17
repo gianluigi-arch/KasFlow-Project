@@ -12,3 +12,4 @@
 - [x] Urgent Hotfix: Isolasi .modal-hidden & Pemulihan Layout Desktop Sidebar + Top Header
 - [x] Fase 7: Overhaul UI/UX Fintech Mobile-First (Thumb Nav, FAB, Bottom Sheet) & Desktop Bento Craft
 - [x] Fase 8: Total Redesign Style "Linear Precision Dark" (Mobile-First Ergonomics & Desktop Craft 12-Col)
+- [ ] Fase 9: True Linear Precision Dark (Monochrome Badges, Balanced Grid Columns, Mobile Wallet Header & Drawer)

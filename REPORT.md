@@ -1,3 +1,10 @@
+## Update [2026-11-17 16:41:02] (BOSS_INTERRUPT)
+Owner beri arahan: Koreksi visual tajam True Linear Precision Dark.
+Temuan: Gradien hijau dan ikon warna-warni ganggu fokus data. Ruang kosong desktop bawah Transaksi Terakhir timpang dengan Indikator Anggaran. Tampilan HP butuh Compact Wallet Header dan Bottom Drawer modal.
+Rencana: Update `index.html` dan `js/app.js`. Seragamkan surface `#111214`, ubah ikon monokrom, tambah Mini Bar 7 Hari / Rasio Harian penutup gap, padatkan list anggaran, terapkan mobile compact wallet.
+
+---
+
 ## Update [2026-11-17 16:34:30] (REVIEW)
 Fase 8 selesai. Antarmuka Linear Precision Dark terpasang utuh.
 
