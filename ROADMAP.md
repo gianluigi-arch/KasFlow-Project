@@ -16,3 +16,4 @@
 - [x] Polish Visual Presisi: Sidebar Status Layout & Mini Bar Chart 7 Hari Interaktif
 - [x] Fase 10: Perbaikan Kritis DB (Anti Auto-Seed, Clean Reset vs Demo) & Polish UX Mobile Anti-Slop
 - [x] Fase 11: Audit Mutlak Database Reset, Hapus Total Auto-Seed & PWA Cache Busting v2
+- [ ] Fase 12: Penanda Status Aktif Navigasi Desktop (Sidebar) & Mobile (Bottom Bar) + Cache Bump

@@ -1,3 +1,17 @@
+## Update [2026-11-17 18:21:43] (BOSS_INTERRUPT)
+Owner minta highlight navigasi aktif. Desktop sidebar dan mobile bottom bar belum sinkron jelas.
+
+Audit:
+Tombol navigasi ganti tab belum konsisten tandai menu aktif. User mobile dan desktop bingung posisi halaman saat ini.
+
+Langkah berikut:
+1. Sinkronisasi state aktif navigasi di `js/app.js` (`aria-current="page"`, class aktif).
+2. Style highlight kontras di `css/custom.css` (desktop: background emerald tipis + border kiri emerald; mobile: icon pill glow emerald + teks emerald).
+3. Tandai default view `dashboard` saat startup.
+4. Naikkan versi cache di `sw.js`.
+
+---
+
 ## Update [2026-11-17 17:55:29] (REVIEW)
 Antigravity selesaikan audit mutlak DB dan Service Worker. `initDB` auto-seed dihapus permanen. Default state storage kosong murni `transactions: []`, goals `[]`, saldo Rp 0. Tombol "Hapus Semua Data" reset total tanpa sisa. Tombol "Isi Data Simulasi (Demo)" jalan manual via klik user. Versi cache SW naik `kasflow-clean-db-v2`, cache lama dihapus. Uji reset-reload lulus, data dummy tidak bangkit lagi. Seluruh tes Fase 1-11 hijau. Seluruh checklist roadmap tuntas.
 
