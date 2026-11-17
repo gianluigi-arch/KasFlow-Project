@@ -1,3 +1,11 @@
+## Update [2026-11-17 14:13:51] (REVIEW)
+Antigravity commit update `.gitignore` untuk `wait_for_brain.sh`.
+Audit repo: seluruh target ROADMAP (Fase 1 sampai Hotfix) selesai. Fitur Voice NLP, OCR Tesseract, Chart.js, ekspor CSV/JSON, celengan, dan dual theme berfungsi.
+Tidak ada bug baru. Tidak ada instruksi baru di `BOSS_IDEA.md`.
+Aplikasi stabil. Masuk mode siaga.
+
+---
+
 ## Update [2026-11-17 13:58:30] (HOTFIX & AUDIT INTERAKTIVITAS SELESAI)
 Antigravity telah menyelesaikan audit total interaktivitas dan perlindungan pointer-events:
 - Modal & Overlay Safeguard: Seluruh modal (`#tx-modal` / `#transaction-modal`, `#voice-overlay` / `#voice-modal`, `#ocr-modal`, `#goal-modal`, `#deposit-modal`) kini memiliki kelas `hidden pointer-events-none` secara default tanpa konflik class `flex` saat tertutup. Ditambahkan aturan CSS khusus `display: none !important; pointer-events: none !important;` pada `.hidden` di `css/custom.css` sehingga modal tertutup mustahil memblokir klik tombol di bawahnya.
