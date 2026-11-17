@@ -1,3 +1,17 @@
+## Update [2026-11-17 17:22:17] (BOSS_INTERRUPT)
+Owner beri instruksi kritis. Auto-seed paksa data dummy saat array transaksi kosong bikin frustrasi. Duplikasi tombol di mobile hero bikin sesak.
+
+Evaluasi & Solusi:
+1. Database: Tambah flag `kasflow_initialized` di `localStorage`. Kondisi array kosong `[]` sah dan dipertahankan. Pisah tombol `Hapus Semua Data (Rp 0)` dengan `Isi Data Contoh (Mode Demo)` di Zona Bahaya Setelan.
+2. Empty State: Tampilkan kartu kosong ramah pengguna saat transaksi nol. Arahkan tekan FAB `+`.
+3. Mobile UX: Sembunyikan 3 tombol aksi hero di layar `< 768px` (`hidden md:flex`). Navigasi jempol bawah sudah ada FAB.
+4. Baris Transaksi: Terapkan `truncate` ketat 2 baris. Tidak ada teks tumpuk 3-4 baris.
+5. PWA: Naikkan cache version di `sw.js`.
+
+Langkah lanjut: Kirim prompt eksekusi ke Antigravity.
+
+---
+
 ## Update [2026-11-17 16:58:52] (REVIEW)
 Antigravity selesai polish visual:
 1. Status widget sidebar kiri bawah: layout sejajar flex horizontal. Dot hijau emerald + teks truncate + deskripsi rapi tanpa text wrap rusak.
