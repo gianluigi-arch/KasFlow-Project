@@ -220,19 +220,19 @@
       <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 lg:pb-8 flex-1">
 
         <!-- ========================================== -->
-        <!-- View: Dashboard / Home (Linear Bento Grid) -->
+        <!-- View: Dashboard / Home (True Linear Bento) -->
         <!-- ========================================== -->
         <section id="view-home" class="view-panel space-y-4">
 
           <!-- Bento Baris 1: 12 Kolom (Saldo: 6 cols, Pemasukan: 3 cols, Pengeluaran: 3 cols) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             
-            <!-- Kartu Sisa Saldo: lg:col-span-6 -->
-            <div class="lg:col-span-6 bg-[#111215]/90 rounded-2xl p-5 border border-white/[0.08] shadow-xs card-hover flex flex-col justify-between transition-all duration-200 hover:border-emerald-500/30 hero-card-pattern relative overflow-hidden">
+            <!-- Kartu Sisa Saldo: lg:col-span-6 (True Linear Precision Surface) -->
+            <div class="lg:col-span-6 bg-[#111214] rounded-2xl p-5 border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] card-hover flex flex-col justify-between transition-all duration-200 relative overflow-hidden">
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <div class="flex items-center space-x-2">
-                    <i class="ph-bold ph-credit-card text-emerald-400 text-sm"></i>
+                    <i class="ph-bold ph-credit-card text-zinc-400 text-sm"></i>
                     <span class="text-[11px] uppercase font-semibold tracking-wider text-zinc-400">Sisa Saldo Kas</span>
                   </div>
                   <div id="cash-health-pill">
@@ -246,20 +246,32 @@
                 <div id="stat-balance" class="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums font-mono text-white">
                   Rp 0
                 </div>
+
+                <!-- Header Dompet Kompak Mobile: Inline pill ringkas badge Pemasukan & Pengeluaran -->
+                <div class="flex items-center space-x-2 mt-2.5 lg:hidden font-mono text-xs">
+                  <span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <i class="ph-bold ph-arrow-down-left text-xs"></i>
+                    <span id="stat-income-mobile" class="tabular-nums">+ Rp 0</span>
+                  </span>
+                  <span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                    <i class="ph-bold ph-arrow-up-right text-xs"></i>
+                    <span id="stat-expense-mobile" class="tabular-nums">- Rp 0</span>
+                  </span>
+                </div>
               </div>
 
-              <!-- Mobile 3 Action Buttons (Ramah Jempol min-h-[44px]) -->
-              <div class="grid grid-cols-3 gap-2 lg:hidden mt-4 pt-3 border-t border-white/[0.08]">
-                <button id="btn-voice-mobile-hero" onclick="window.KasFlowVoice.startListening()" class="min-h-[44px] py-2 px-1.5 bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 border border-rose-500/20 text-rose-400 font-semibold text-xs rounded-xl flex items-center justify-center space-x-1 transition">
-                  <i class="ph-bold ph-microphone text-sm"></i>
+              <!-- Mobile 3 Action Buttons (Ramah Jempol min-h-[48px]) -->
+              <div class="grid grid-cols-3 gap-2 lg:hidden mt-3.5 pt-3 border-t border-white/[0.08]">
+                <button id="btn-voice-mobile-hero" onclick="window.KasFlowVoice.startListening()" class="min-h-[48px] py-2.5 px-1.5 bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 border border-rose-500/20 text-rose-400 font-semibold text-xs rounded-xl flex items-center justify-center space-x-1.5 transition">
+                  <i class="ph-bold ph-microphone text-base"></i>
                   <span>Suara</span>
                 </button>
-                <button id="btn-ocr-mobile-hero" onclick="triggerScanReceipt()" class="min-h-[44px] py-2 px-1.5 bg-blue-500/10 hover:bg-blue-500/20 active:scale-95 border border-blue-500/20 text-blue-400 font-semibold text-xs rounded-xl flex items-center justify-center space-x-1 transition">
-                  <i class="ph-bold ph-camera text-sm"></i>
+                <button id="btn-ocr-mobile-hero" onclick="triggerScanReceipt()" class="min-h-[48px] py-2.5 px-1.5 bg-blue-500/10 hover:bg-blue-500/20 active:scale-95 border border-blue-500/20 text-blue-400 font-semibold text-xs rounded-xl flex items-center justify-center space-x-1.5 transition">
+                  <i class="ph-bold ph-camera text-base"></i>
                   <span>Struk</span>
                 </button>
-                <button id="btn-manual-mobile-hero" onclick="openTxModal()" class="min-h-[44px] py-2 px-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs rounded-xl flex items-center justify-center space-x-1 transition shadow-xs">
-                  <i class="ph-bold ph-plus-circle text-sm"></i>
+                <button id="btn-manual-mobile-hero" onclick="openTxModal()" class="min-h-[48px] py-2.5 px-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs rounded-xl flex items-center justify-center space-x-1.5 shadow-xs transition">
+                  <i class="ph-bold ph-plus-circle text-base"></i>
                   <span>+ Catat</span>
                 </button>
               </div>
@@ -267,19 +279,19 @@
               <!-- Desktop Card Footer -->
               <div class="hidden lg:flex mt-4 pt-3 border-t border-white/[0.08] items-center justify-between text-[11px] text-zinc-400">
                 <div class="flex items-center space-x-1.5">
-                  <i class="ph-bold ph-calendar-blank text-emerald-400"></i>
+                  <i class="ph-bold ph-calendar-blank text-zinc-400"></i>
                   <span id="current-month-label" class="font-mono">November 2026</span>
                 </div>
                 <span class="text-[10px] text-zinc-500 font-mono">KasFlow Precision</span>
               </div>
             </div>
 
-            <!-- Kartu Total Pemasukan: lg:col-span-3 (Aksen Emerald Sage lembut) -->
-            <div class="lg:col-span-3 bg-[#111215]/90 rounded-2xl p-5 border border-white/[0.08] shadow-xs card-hover flex flex-col justify-between transition-all duration-200 hover:border-emerald-500/30">
+            <!-- Kartu Total Pemasukan: lg:col-span-3 (Hidden di Mobile) -->
+            <div class="hidden lg:flex lg:col-span-3 bg-[#111214] rounded-2xl p-5 border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] card-hover flex-col justify-between transition-all duration-200 hover:border-emerald-500/30">
               <div>
                 <div class="flex items-center justify-between text-zinc-400 mb-2">
                   <span class="text-[11px] uppercase font-semibold tracking-wider">Total Pemasukan</span>
-                  <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                  <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-zinc-300 border border-white/[0.08] flex items-center justify-center">
                     <i class="ph-bold ph-arrow-down-left text-sm"></i>
                   </div>
                 </div>
@@ -288,12 +300,12 @@
               <div class="mt-3 text-[11px] text-emerald-400/80 font-mono">Arus masuk bulan ini</div>
             </div>
 
-            <!-- Kartu Total Pengeluaran: lg:col-span-3 (Aksen Rose Coral lembut) -->
-            <div class="lg:col-span-3 bg-[#111215]/90 rounded-2xl p-5 border border-white/[0.08] shadow-xs card-hover flex flex-col justify-between transition-all duration-200 hover:border-rose-500/30">
+            <!-- Kartu Total Pengeluaran: lg:col-span-3 (Hidden di Mobile) -->
+            <div class="hidden lg:flex lg:col-span-3 bg-[#111214] rounded-2xl p-5 border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] card-hover flex-col justify-between transition-all duration-200 hover:border-rose-500/30">
               <div>
                 <div class="flex items-center justify-between text-zinc-400 mb-2">
                   <span class="text-[11px] uppercase font-semibold tracking-wider">Total Pengeluaran</span>
-                  <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center">
+                  <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-zinc-300 border border-white/[0.08] flex items-center justify-center">
                     <i class="ph-bold ph-arrow-up-right text-sm"></i>
                   </div>
                 </div>
@@ -304,34 +316,42 @@
 
           </div>
 
-          <!-- Bento Baris 2: 12 Kolom (Transaksi: 7 cols, Indikator Anggaran: 5 cols) -->
+          <!-- Bento Baris 2: 12 Kolom (Kiri: 7 cols seimbang, Kanan: 5 cols padat) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-            <!-- Panel Transaksi Terakhir (7 cols on lg, Linear dense table list) -->
-            <div class="lg:col-span-7 bg-[#111215]/90 rounded-2xl border border-white/[0.08] shadow-xs p-5 transition-all duration-200 hover:border-emerald-500/30">
-              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-white/[0.06]">
-                <div class="flex items-center space-x-2">
-                  <i class="ph-bold ph-clock-counter-clockwise text-emerald-400 text-base"></i>
-                  <h2 class="text-sm font-bold text-white">Transaksi Terakhir</h2>
+            <!-- Kolom Kiri: lg:col-span-7 (Transaksi + Mini Aktivitas 7 Hari Seimbang) -->
+            <div class="lg:col-span-7 space-y-4">
+              <!-- Panel Transaksi Terakhir (Linear dense table list) -->
+              <div class="bg-[#111214] rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-5 transition-all duration-200 hover:border-emerald-500/30">
+                <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-white/[0.06]">
+                  <div class="flex items-center space-x-2">
+                    <i class="ph-bold ph-clock-counter-clockwise text-zinc-400 text-base"></i>
+                    <h2 class="text-sm font-bold text-white">Transaksi Terakhir</h2>
+                  </div>
+                  <button onclick="switchTab('transactions')" class="text-xs font-semibold text-emerald-400 hover:underline inline-flex items-center space-x-1">
+                    <span>Lihat Semua</span>
+                    <i class="ph-bold ph-caret-right text-xs"></i>
+                  </button>
                 </div>
-                <button onclick="switchTab('transactions')" class="text-xs font-semibold text-emerald-400 hover:underline inline-flex items-center space-x-1">
-                  <span>Lihat Semua</span>
-                  <i class="ph-bold ph-caret-right text-xs"></i>
-                </button>
+
+                <!-- List Container (Linear dense table list) -->
+                <div id="recent-transactions-list" class="divide-y divide-white/[0.06]">
+                  <!-- Rendered via js/app.js -->
+                </div>
               </div>
 
-              <!-- List Container (Linear dense table list) -->
-              <div id="recent-transactions-list" class="divide-y divide-white/[0.06]">
-                <!-- Rendered via js/app.js -->
+              <!-- Panel Mini Aktivitas 7 Hari & Rasio Harian (Desktop Left Column Balance) -->
+              <div id="panel-mini-activity">
+                <!-- Rendered via js/app.js renderMiniActivity() -->
               </div>
             </div>
 
-            <!-- Panel Indikator Anggaran (5 cols on lg, #budget-progress-container) -->
-            <div id="budget-progress-container" class="lg:col-span-5 bg-[#111215]/90 rounded-2xl border border-white/[0.08] shadow-xs p-5 transition-all duration-200 hover:border-emerald-500/30 flex flex-col justify-between">
+            <!-- Kolom Kanan: lg:col-span-5 (Indikator Anggaran Padat Presisi) -->
+            <div id="budget-progress-container" class="lg:col-span-5 bg-[#111214] rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-5 transition-all duration-200 hover:border-emerald-500/30 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/[0.06]">
                   <div class="flex items-center space-x-2">
-                    <i class="ph-bold ph-chart-pie-slice text-emerald-400 text-base"></i>
+                    <i class="ph-bold ph-chart-pie-slice text-zinc-400 text-base"></i>
                     <h2 class="text-sm font-bold text-white">Indikator Anggaran</h2>
                   </div>
                   <button onclick="switchTab('budgets')" class="text-xs font-semibold text-emerald-400 hover:underline">
@@ -357,8 +377,8 @@
                 <!-- Budget Warning Banner (>= 75% Waspada, >= 90% Kritis) -->
                 <div id="budget-warning-banner" class="hidden mb-3"></div>
 
-                <!-- Category Budget List (Horizontal swipe on mobile, 1-col on desktop) -->
-                <div id="category-budget-list" class="flex overflow-x-auto snap-x gap-3 no-scrollbar pb-1.5 lg:grid lg:grid-cols-1 lg:gap-2">
+                <!-- Category Budget List (Dense list divide-y divide-white/[0.06] py-2.5) -->
+                <div id="category-budget-list" class="divide-y divide-white/[0.06]">
                   <!-- Rendered via js/app.js -->
                 </div>
               </div>
@@ -647,12 +667,12 @@
   <!-- ========================================== -->
 
   <!-- Voice Listening Overlay Modal -->
-  <div id="voice-overlay" data-modal="voice" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+  <div id="voice-overlay" data-modal="voice" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="modal-voice" class="contents"></div>
     <div id="modalVoice" class="contents"></div>
-    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-[#111215] border-t md:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content text-center space-y-5">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform sm:relative sm:rounded-2xl md:rounded-2xl sm:max-w-lg sm:inset-auto sm:m-auto w-full bg-[#111215] border-t sm:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content text-center space-y-5">
       <!-- Mobile Drawer Pull Indicator -->
-      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 sm:hidden"></div>
       <div class="flex justify-between items-center text-xs text-zinc-400">
         <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-rose-950/50 text-rose-400 font-semibold border border-rose-900/50 font-mono">
           <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
@@ -691,12 +711,12 @@
   </div>
 
   <!-- OCR Receipt Processing Modal -->
-  <div id="ocr-modal" data-modal="ocr" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+  <div id="ocr-modal" data-modal="ocr" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="modal-ocr" class="contents"></div>
     <div id="modalOCR" class="contents"></div>
-    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-[#111215] border-t md:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content text-center space-y-4">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform sm:relative sm:rounded-2xl md:rounded-2xl sm:max-w-lg sm:inset-auto sm:m-auto w-full bg-[#111215] border-t sm:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content text-center space-y-4">
       <!-- Mobile Drawer Pull Indicator -->
-      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 sm:hidden"></div>
       <div class="flex justify-between items-center text-xs text-zinc-400">
         <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-950/50 text-blue-400 font-semibold border border-blue-900/50 font-mono">
           <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
@@ -731,13 +751,13 @@
   </div>
 
   <!-- Quick / Review Transaction Modal -->
-  <div id="tx-modal" data-modal="manual" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+  <div id="tx-modal" data-modal="manual" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="modal-manual" class="contents"></div>
     <div id="modalTransaction" class="contents"></div>
     <div id="modal-expense" class="contents"></div>
-    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-[#111215] border-t md:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform sm:relative sm:rounded-2xl md:rounded-2xl sm:max-w-lg sm:inset-auto sm:m-auto w-full bg-[#111215] border-t sm:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
       <!-- Mobile Drawer Pull Indicator -->
-      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
         <div class="flex items-center space-x-2">
           <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
@@ -831,12 +851,12 @@
   </div>
 
   <!-- Modal Tambah Target Impian -->
-  <div id="goal-modal" data-modal="goal" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+  <div id="goal-modal" data-modal="goal" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="modalTargetPiggy" class="contents"></div>
     <div id="modal-savings" class="contents"></div>
-    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-[#111215] border-t md:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform sm:relative sm:rounded-2xl md:rounded-2xl sm:max-w-lg sm:inset-auto sm:m-auto w-full bg-[#111215] border-t sm:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
       <!-- Mobile Drawer Pull Indicator -->
-      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
         <h3 class="text-sm font-bold text-white">Tambah Target Celengan</h3>
         <button type="button" data-close-modal="goal-modal" onclick="closeGoalModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg">
@@ -871,10 +891,10 @@
   </div>
 
   <!-- Modal Setor Tabungan Celengan -->
-  <div id="deposit-modal" data-modal="deposit" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
-    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-[#111215] border-t md:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
+  <div id="deposit-modal" data-modal="deposit" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform sm:relative sm:rounded-2xl md:rounded-2xl sm:max-w-lg sm:inset-auto sm:m-auto w-full bg-[#111215] border-t sm:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
       <!-- Mobile Drawer Pull Indicator -->
-      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
         <h3 class="text-sm font-bold text-white">Setor ke Celengan</h3>
         <button type="button" data-close-modal="deposit-modal" onclick="closeDepositModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg">
@@ -899,12 +919,12 @@
   </div>
 
   <!-- Modal Budget -->
-  <div id="budget-modal" data-modal="budget" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+  <div id="budget-modal" data-modal="budget" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="modal-budget" class="contents"></div>
     <div id="modalBudgetSettings" class="contents"></div>
-    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-[#111215] border-t md:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform sm:relative sm:rounded-2xl md:rounded-2xl sm:max-w-lg sm:inset-auto sm:m-auto w-full bg-[#111215] border-t sm:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
       <!-- Mobile Drawer Pull Indicator -->
-      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
         <h3 class="text-sm font-bold text-white">Kelola Pagu Anggaran</h3>
         <button type="button" data-close-modal="budget-modal" onclick="closeModal('budget-modal')" class="text-zinc-400 hover:text-white p-1 rounded-lg">
@@ -918,11 +938,11 @@
   </div>
 
   <!-- Modal Export / Backup Restore -->
-  <div id="modalExport" data-modal="export" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+  <div id="modalExport" data-modal="export" class="modal-hidden hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="export-modal" class="contents"></div>
-    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform md:relative md:rounded-2xl md:max-w-lg md:inset-auto md:m-auto w-full bg-[#111215] border-t md:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
+    <div class="fixed inset-x-0 bottom-0 rounded-t-3xl max-h-[90vh] overflow-y-auto transform transition-transform sm:relative sm:rounded-2xl md:rounded-2xl sm:max-w-lg sm:inset-auto sm:m-auto w-full bg-[#111215] border-t sm:border border-white/[0.08] p-6 shadow-2xl pointer-events-auto modal-content">
       <!-- Mobile Drawer Pull Indicator -->
-      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 md:hidden"></div>
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
         <h3 class="text-sm font-bold text-white">Ekspor & Cadangkan Data</h3>
         <button type="button" data-close-modal="modalExport" onclick="closeModal('modalExport')" class="text-zinc-400 hover:text-white p-1 rounded-lg">

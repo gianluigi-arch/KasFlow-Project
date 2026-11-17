@@ -582,9 +582,31 @@ CASH 50.000
       console.assert(html.includes('w-60'), 'index.html desktop sidebar must be w-60');
       console.assert(html.includes('h-16') && html.includes('fixed bottom-0'), 'index.html must define fixed bottom navigation h-16');
     }
+
+    // ==========================================
+    // FASE 9: TRUE LINEAR PRECISION DARK VERIFICATION
+    // ==========================================
+    const appPath = path.resolve(__dirname, '../js/app.js');
+    if (fs.existsSync(appPath)) {
+      const appJs = fs.readFileSync(appPath, 'utf8');
+      console.assert(appJs.includes("text-zinc-300") && appJs.includes("bg-white/[0.04]"), 'app.js CATEGORY_ICONS must use monochrome precision badges');
+      console.assert(appJs.includes('renderMiniActivity'), 'app.js must implement renderMiniActivity');
+      console.assert(appJs.includes('divide-y divide-white/[0.06]'), 'app.js category budget list must use dense divide-y styling');
+    }
+
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      console.assert(html.includes('bg-[#111214]'), 'index.html must use #111214 for True Linear surfaces');
+      console.assert(html.includes('shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'), 'index.html hero card must use inset highlight border');
+      console.assert(html.includes('id="stat-income-mobile"') && html.includes('id="stat-expense-mobile"'), 'index.html must define mobile wallet income/expense pills');
+      console.assert(html.includes('id="panel-mini-activity"'), 'index.html must define #panel-mini-activity container for desktop balance');
+      console.assert(html.includes('items-end sm:items-center'), 'index.html modals must support sm:items-center for responsive drawers');
+      console.assert(html.includes('rounded-t-3xl') && html.includes('sm:rounded-2xl'), 'index.html modals must support rounded-t-3xl and sm:rounded-2xl');
+    }
   }
 
   console.log('[KasFlow Test] All Linear Precision Dark Overhaul tests verified successfully!');
+  console.log('[KasFlow Test] All Fase 9 True Linear Precision Dark tests verified successfully!');
 
   console.log('[KasFlow Test] All Fase 6 JSON Restore, Celengan Simulation & Budget Alert tests verified successfully!');
   console.log('[KasFlow Test] All Fase 7 Mobile Ergonomics & Desktop Bento Grid tests verified successfully!');

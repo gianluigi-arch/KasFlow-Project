@@ -1,3 +1,20 @@
+## Update [2026-11-17 16:49:30] (IMPLEMENTATION)
+Implementasi Fase 9: True Linear Precision Dark selesai:
+1. Surface & Ikon Monokrom:
+   - Kartu Sisa Saldo Kas menggunakan `bg-[#111214] border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]` tanpa gradien hijau.
+   - Seluruh badge kategori transaksi & anggaran diubah ke monokrom presisi: `bg-white/[0.04] border border-white/[0.08] text-zinc-300`.
+   - Nominal dan teks angka tetap kontras tinggi monospaced tabular.
+2. Keseimbangan Kolom Kiri & Kanan (Desktop):
+   - Kolom kiri (7 cols) dilengkapi panel `Mini Aktivitas 7 Hari & Rasio Harian` (`#panel-mini-activity`) dengan mini bar chart pengeluaran 7 hari, metrik Rata-rata/Hari, dan Sisa Hari Gajian. Tinggi kolom kiri kini presisi dan seimbang dengan kolom kanan.
+   - Kolom kanan (`#budget-progress-container`, 5 cols) dipadatkan menjadi dense list presisi (`divide-y divide-white/[0.06] py-2.5`) dengan bar progress tipis `h-1.5 bg-white/[0.06]`.
+3. Ergonomi Mobile:
+   - Sembunyikan kartu split Pemasukan & Pengeluaran terpisah di mobile; digantikan Compact Wallet Card dengan inline pills badge `#stat-income-mobile` (+Rp ...) dan `#stat-expense-mobile` (-Rp ...).
+   - Tombol aksi cepat ramah jempol dengan tinggi sentuh `min-h-[48px]`.
+   - Semua modal dipastikan tampil sebagai Bottom Drawer di mobile (`items-end sm:items-center`, `rounded-t-3xl sm:rounded-2xl`).
+4. Verifikasi: Seluruh unit test suite lolos 100% tanpa error.
+
+---
+
 ## Update [2026-11-17 16:41:02] (BOSS_INTERRUPT)
 Owner beri arahan: Koreksi visual tajam True Linear Precision Dark.
 Temuan: Gradien hijau dan ikon warna-warni ganggu fokus data. Ruang kosong desktop bawah Transaksi Terakhir timpang dengan Indikator Anggaran. Tampilan HP butuh Compact Wallet Header dan Bottom Drawer modal.

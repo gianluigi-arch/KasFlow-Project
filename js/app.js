@@ -7,17 +7,17 @@ let currentTab = 'home';
 let currentFilter = 'all';
 let currentTxType = 'expense'; // 'expense' | 'income'
 
-// Category Icons Mapping
+// Category Icons Mapping (True Linear Precision Monochrome)
 const CATEGORY_ICONS = {
-  'Makan': { icon: 'ph-fork-knife', bg: 'bg-amber-100 dark:bg-amber-950/50', text: 'text-amber-700 dark:text-amber-400' },
-  'Belanja Harian': { icon: 'ph-shopping-cart', bg: 'bg-blue-100 dark:bg-blue-950/50', text: 'text-blue-700 dark:text-blue-400' },
-  'Tagihan & Kuota': { icon: 'ph-lightning', bg: 'bg-purple-100 dark:bg-purple-950/50', text: 'text-purple-700 dark:text-purple-400' },
-  'Transportasi': { icon: 'ph-bus', bg: 'bg-emerald-100 dark:bg-emerald-950/50', text: 'text-emerald-700 dark:text-emerald-400' },
-  'Pendidikan/Anak': { icon: 'ph-graduation-cap', bg: 'bg-indigo-100 dark:bg-indigo-950/50', text: 'text-indigo-700 dark:text-indigo-400' },
-  'Hiburan': { icon: 'ph-film-strip', bg: 'bg-pink-100 dark:bg-pink-950/50', text: 'text-pink-700 dark:text-pink-400' },
-  'Lainnya': { icon: 'ph-dots-three-circle', bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-700 dark:text-slate-300' },
-  'Pemasukan': { icon: 'ph-trend-up', bg: 'bg-emerald-100 dark:bg-emerald-950/50', text: 'text-emerald-700 dark:text-emerald-400' },
-  'Gaji': { icon: 'ph-money', bg: 'bg-emerald-100 dark:bg-emerald-950/50', text: 'text-emerald-700 dark:text-emerald-400' }
+  'Makan': { icon: 'ph-fork-knife', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' },
+  'Belanja Harian': { icon: 'ph-shopping-cart', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' },
+  'Tagihan & Kuota': { icon: 'ph-lightning', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' },
+  'Transportasi': { icon: 'ph-bus', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' },
+  'Pendidikan/Anak': { icon: 'ph-graduation-cap', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' },
+  'Hiburan': { icon: 'ph-film-strip', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' },
+  'Lainnya': { icon: 'ph-dots-three-circle', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' },
+  'Pemasukan': { icon: 'ph-trend-up', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' },
+  'Gaji': { icon: 'ph-money', bg: 'bg-white/[0.04] border border-white/[0.08]', text: 'text-zinc-300' }
 };
 
 // Initialize app when DOM is ready
@@ -895,6 +895,7 @@ function renderAll() {
   renderBudgetIndicators();
   renderBudgetEditor();
   renderGoals();
+  renderMiniActivity();
   if (typeof window.KasFlowAnalytics !== 'undefined') {
     window.KasFlowAnalytics.renderAnalytics();
   }
@@ -920,12 +921,16 @@ function renderSummaryStats() {
   const statBalance = document.getElementById('stat-balance');
   const statIncome = document.getElementById('stat-income');
   const statExpense = document.getElementById('stat-expense');
+  const statIncomeMobile = document.getElementById('stat-income-mobile');
+  const statExpenseMobile = document.getElementById('stat-expense-mobile');
   const statBudgetUsage = document.getElementById('stat-budget-usage');
   const cashHealthBadge = document.getElementById('cash-health-pill');
 
   if (statBalance) statBalance.textContent = window.KasFlowDB.formatRupiah(totals.balance);
   if (statIncome) statIncome.textContent = window.KasFlowDB.formatRupiah(totals.income);
   if (statExpense) statExpense.textContent = window.KasFlowDB.formatRupiah(totals.expense);
+  if (statIncomeMobile) statIncomeMobile.textContent = `+ ${window.KasFlowDB.formatRupiah(totals.income)}`;
+  if (statExpenseMobile) statExpenseMobile.textContent = `- ${window.KasFlowDB.formatRupiah(totals.expense)}`;
   if (statBudgetUsage) {
     statBudgetUsage.textContent = `${spending.overallPercentage}% dari pagu bulanan`;
   }
@@ -948,6 +953,118 @@ function renderSummaryStats() {
   if (monthlyInput && !monthlyInput.matches(':focus')) {
     monthlyInput.value = new Intl.NumberFormat('id-ID').format(spending.monthlyLimit);
   }
+}
+
+/**
+ * Render Mini Aktivitas 7 Hari & Rasio Harian (Desktop Left Column Balance)
+ */
+function renderMiniActivity() {
+  const container = document.getElementById('panel-mini-activity');
+  if (!container) return;
+
+  const db = window.KasFlowDB.getDB();
+  const txs = db.transactions || [];
+  const now = new Date();
+  const todayDateStr = now.toISOString().slice(0, 10);
+  const currentDay = now.getDate();
+  const currentMonthStr = now.toISOString().slice(0, 7);
+
+  // 1. Calculate 7-day spending (D-6 to D-0)
+  const dayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  let maxDayExpense = 1;
+  const dayData = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0, 10);
+    const label = dayLabels[d.getDay()];
+
+    const dayExpense = txs
+      .filter(t => t.type === 'expense' && t.date === dateStr)
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+    if (dayExpense > maxDayExpense) maxDayExpense = dayExpense;
+    dayData.push({ date: dateStr, label, amount: dayExpense });
+  }
+
+  // 2. Calculate Daily Average in current month
+  const monthExpenses = txs
+    .filter(t => t.type === 'expense' && t.date && t.date.startsWith(currentMonthStr))
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+  const dailyAvg = currentDay > 0 ? Math.round(monthExpenses / currentDay) : 0;
+
+  // 3. Calculate Days to Payday (assumed 25th or month end)
+  const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  let daysToPayday = 25 - currentDay;
+  let paydayLabel = 'tgl 25';
+  if (daysToPayday <= 0) {
+    daysToPayday = (lastDayOfMonth - currentDay) + 25;
+    paydayLabel = 'bln depan';
+  } else {
+    paydayLabel = 'menuju tgl 25';
+  }
+
+  const barsHtml = dayData.map(d => {
+    const pct = maxDayExpense > 0 ? Math.max(10, Math.round((d.amount / maxDayExpense) * 100)) : 10;
+    const isToday = d.date === todayDateStr;
+    const barBg = d.amount > 0 
+      ? (isToday ? 'bg-emerald-400' : 'bg-white/20 group-hover:bg-white/40') 
+      : 'bg-white/[0.06]';
+    const formatted = window.KasFlowDB.formatRupiah(d.amount);
+
+    return `
+      <div class="flex-1 flex flex-col items-center group relative" title="${d.date}: ${formatted}">
+        <div class="w-full flex-1 flex items-end justify-center pb-1">
+          <div class="w-full max-w-[20px] rounded-sm ${barBg} transition-all duration-300" style="height: ${pct}%"></div>
+        </div>
+        <span class="text-[10px] font-mono ${isToday ? 'text-emerald-400 font-bold' : 'text-zinc-500'}">${d.label}</span>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="p-4 bg-[#111214] rounded-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+        <div class="flex items-center space-x-2">
+          <i class="ph-bold ph-chart-bar text-zinc-400 text-sm"></i>
+          <span class="text-xs font-bold text-white">Mini Aktivitas 7 Hari & Rasio Harian</span>
+        </div>
+        <span class="text-[10px] text-zinc-500 font-mono">Real-time</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+        <!-- Mini 7-Day Bar Chart -->
+        <div class="sm:col-span-7 bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.04]">
+          <div class="flex justify-between items-center text-[10px] text-zinc-400 font-mono mb-1">
+            <span>Tren Pengeluaran</span>
+            <span>Puncak: ${window.KasFlowDB.formatRupiah(maxDayExpense)}</span>
+          </div>
+          <div class="h-12 flex items-end justify-between gap-1.5 pt-1">
+            ${barsHtml}
+          </div>
+        </div>
+
+        <!-- 2 Metrik Ringkas -->
+        <div class="sm:col-span-5 grid grid-cols-2 sm:grid-cols-1 gap-2">
+          <div class="p-2 bg-white/[0.02] rounded-xl border border-white/[0.04]">
+            <span class="text-[10px] text-zinc-400 block font-mono">Rata-rata/Hari</span>
+            <span id="metric-daily-average" class="text-xs sm:text-sm font-bold text-white font-mono tabular-nums">
+              ${window.KasFlowDB.formatRupiah(dailyAvg)}
+            </span>
+          </div>
+          <div class="p-2 bg-white/[0.02] rounded-xl border border-white/[0.04]">
+            <span class="text-[10px] text-zinc-400 block font-mono">Sisa Hari Gajian</span>
+            <div class="flex items-baseline space-x-1">
+              <span id="metric-days-to-payday" class="text-xs sm:text-sm font-bold text-emerald-400 font-mono tabular-nums">${daysToPayday} hari</span>
+              <span class="text-[9px] text-zinc-500 font-mono">(${paydayLabel})</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 /**
@@ -1109,56 +1226,50 @@ function renderBudgetIndicators() {
     }
   }
 
-  // Horizontal swipe on mobile (<1024px) & vertical 1 baris per kategori on desktop
-  catContainer.className = 'flex overflow-x-auto snap-x gap-3 no-scrollbar pb-1.5 lg:grid lg:grid-cols-1 lg:gap-2';
+  // Dense list presisi (divide-y divide-white/[0.06] py-2.5), progress bar tipis h-1.5 bg-white/[0.06]
+  catContainer.className = 'divide-y divide-white/[0.06]';
   catContainer.innerHTML = catKeys.map(cat => {
     const item = spending.categories[cat];
     const pct = Math.min(100, item.percentage);
     const meta = CATEGORY_ICONS[cat] || CATEGORY_ICONS['Lainnya'];
     const ratio = item.limit > 0 ? (item.spent / item.limit) : 0;
 
-    let cardBorder = 'border-white/[0.08]';
-    let badgeClass = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+    let badgeClass = 'text-zinc-400 bg-white/[0.04] border-white/[0.08]';
     let badgeLabel = `${item.percentage}%`;
     let barColor = 'bg-emerald-500';
 
     if (ratio >= 0.90) {
-      cardBorder = 'border-rose-500/80';
       badgeClass = 'text-rose-400 bg-rose-500/10 border-rose-500/30 animate-budget-alert';
       badgeLabel = 'Kritis (>90%)';
       barColor = 'bg-rose-500';
     } else if (ratio >= 0.75) {
-      cardBorder = 'border-amber-500/80';
       badgeClass = 'text-amber-400 bg-amber-500/10 border-amber-500/30';
       badgeLabel = 'Waspada (>75%)';
       barColor = 'bg-amber-500';
     }
 
     return `
-      <div class="min-w-[210px] lg:min-w-0 lg:w-full shrink-0 snap-start p-2.5 sm:p-3 rounded-xl border ${cardBorder} bg-[#111215]/90 shadow-xs transition-all duration-200 hover:border-emerald-500/30 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="flex items-center space-x-2 min-w-0">
-              <div class="w-6 h-6 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center text-xs shrink-0">
-                <i class="ph-bold ${meta.icon}"></i>
-              </div>
-              <span class="font-semibold text-xs text-zinc-100 truncate">${escapeHtml(cat)}</span>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass} tabular-nums font-mono shrink-0">
-              ${badgeLabel}
-            </span>
+      <div class="py-2.5 flex items-center justify-between group">
+        <div class="flex items-center space-x-2.5 min-w-0 flex-1 pr-3">
+          <div class="w-7 h-7 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center text-xs shrink-0">
+            <i class="ph-bold ${meta.icon}"></i>
           </div>
-
-          <div class="flex items-center justify-between text-[11px] mt-1 text-zinc-400 font-mono tabular-nums">
-            <span>Sisa: <strong class="text-zinc-200 font-mono">${window.KasFlowDB.formatRupiah(item.remaining)}</strong></span>
-            <span class="text-[10px] text-zinc-500">${window.KasFlowDB.formatRupiah(item.spent)} / ${window.KasFlowDB.formatRupiah(item.limit)}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-xs text-zinc-100 truncate">${escapeHtml(cat)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${badgeClass} tabular-nums font-mono shrink-0 ml-1.5">
+                ${badgeLabel}
+              </span>
+            </div>
+            <div class="w-full bg-white/[0.06] rounded-full h-1.5 overflow-hidden">
+              <div class="${barColor} h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
           </div>
         </div>
 
-        <div class="mt-2">
-          <div class="w-full bg-zinc-800/80 rounded-full h-1.5 overflow-hidden">
-            <div class="${barColor} h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-          </div>
+        <div class="text-right shrink-0 font-mono tabular-nums">
+          <div class="text-xs font-bold text-white">${window.KasFlowDB.formatRupiah(item.remaining)}</div>
+          <div class="text-[10px] text-zinc-500">${window.KasFlowDB.formatRupiah(item.spent)} / ${window.KasFlowDB.formatRupiah(item.limit)}</div>
         </div>
       </div>
     `;

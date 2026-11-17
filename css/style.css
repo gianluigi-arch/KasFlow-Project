@@ -169,9 +169,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
 }
 
-/* Linear Precision Dark Card Texture */
+/* True Linear Precision Dark Card Surface */
 .hero-card-pattern {
-  background: radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
-              radial-gradient(circle at 0% 100%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
-              #111215;
+  background: #111214;
 }
