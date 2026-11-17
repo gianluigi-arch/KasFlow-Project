@@ -1,3 +1,8 @@
+## Update [2026-11-17 17:55:29] (REVIEW)
+Antigravity selesaikan audit mutlak DB dan Service Worker. `initDB` auto-seed dihapus permanen. Default state storage kosong murni `transactions: []`, goals `[]`, saldo Rp 0. Tombol "Hapus Semua Data" reset total tanpa sisa. Tombol "Isi Data Simulasi (Demo)" jalan manual via klik user. Versi cache SW naik `kasflow-clean-db-v2`, cache lama dihapus. Uji reset-reload lulus, data dummy tidak bangkit lagi. Seluruh tes Fase 1-11 hijau. Seluruh checklist roadmap tuntas.
+
+---
+
 ## Update [2026-11-17 17:54:30] (FASE 11 SELESAI: AUDIT MUTLAK DB RESET & CACHE BUSTING V2)
 Antigravity telah menyelesaikan seluruh implementasi Fase 11:
 1. Eliminasi Total Auto-Seed (`js/db.js`):
