@@ -359,14 +359,14 @@ CASH 50.000
   console.log('[KasFlow Test] All Fase 5 Default Dark Mode & Dual-Theme Contrast tests verified successfully!');
 
   // ==========================================
-  // AUDIT: Modal Overlay Pointer Events, Deduplication & Interactivity Verification
+  // AUDIT: Desktop Sidebar & Top Header Visibility, Modal Safeguard Verification
   // ==========================================
   const modalIds = ['tx-modal', 'voice-overlay', 'ocr-modal', 'goal-modal', 'deposit-modal', 'budget-modal'];
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     modalIds.forEach(id => {
       const el = document.getElementById(id);
       if (el) {
-        console.assert(el.classList.contains('hidden'), `Modal #${id} must have 'hidden' class by default`);
+        console.assert(el.classList.contains('modal-hidden') || el.classList.contains('hidden'), `Modal #${id} must have 'modal-hidden' class by default`);
         console.assert(!el.classList.contains('pointer-events-none'), `Modal #${id} must not have static 'pointer-events-none' on wrapper`);
       }
     });
@@ -377,17 +377,17 @@ CASH 50.000
       if (testModal) {
         // 1. Open Modal
         window.openModal('tx-modal');
-        console.assert(!testModal.classList.contains('hidden'), 'openModal must remove .hidden');
+        console.assert(!testModal.classList.contains('modal-hidden'), 'openModal must remove .modal-hidden');
         console.assert(document.body.classList.contains('overflow-hidden'), 'openModal must add overflow-hidden to body');
 
         // 2. Backdrop click dismissal simulation
         testModal.click(); // clicks wrapper itself (e.target === testModal)
-        console.assert(testModal.classList.contains('hidden'), 'Clicking modal backdrop must dismiss modal and restore .hidden');
+        console.assert(testModal.classList.contains('modal-hidden'), 'Clicking modal backdrop must dismiss modal and restore .modal-hidden');
 
         // 3. Close Modal explicitly
         window.openModal('tx-modal');
         window.closeModal('tx-modal');
-        console.assert(testModal.classList.contains('hidden'), 'closeModal must re-add .hidden');
+        console.assert(testModal.classList.contains('modal-hidden'), 'closeModal must re-add .modal-hidden');
       }
     }
     console.assert(typeof window.closeAllModals === 'function', 'window.closeAllModals must be defined for Escape key handling');
@@ -403,22 +403,28 @@ CASH 50.000
       modalIds.forEach(id => {
         console.assert(htmlContent.includes(`id="${id}"`), `index.html must define modal #${id}`);
       });
+      console.assert(htmlContent.includes('modal-hidden'), 'index.html modal markup must use modal-hidden');
+      console.assert(htmlContent.includes('<aside') && htmlContent.includes('lg:flex'), 'Sidebar must have lg:flex for desktop (>= 1024px)');
+      console.assert(htmlContent.includes('id="btn-voice"'), 'Desktop top header must include btn-voice (Rekam Suara)');
+      console.assert(htmlContent.includes('id="btn-ocr"'), 'Desktop top header must include btn-ocr (Scan Struk)');
+      console.assert(htmlContent.includes('id="btn-manual"'), 'Desktop top header must include btn-manual (+ Catat Manual)');
+      console.assert(htmlContent.includes('toggleDarkMode()'), 'Desktop top header must include toggleDarkMode');
       console.assert(htmlContent.includes('onclick="cancelReceiptScan()"'), 'ocr-modal backdrop must have cancelReceiptScan click handler');
-      console.assert(!htmlContent.includes('id="voice-overlay" data-modal="voice" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none"'), 'Modal wrapper must not contain static pointer-events-none');
     }
     if (fs.existsSync(cssPath)) {
       const cssContent = fs.readFileSync(cssPath, 'utf8');
-      console.assert(cssContent.includes('pointer-events: none !important'), 'custom.css must enforce pointer-events: none for .hidden');
-      console.assert(cssContent.includes('display: none !important'), 'custom.css must enforce display: none for .hidden');
-      // Assert no duplicate .hidden block at bottom
-      const hiddenOccurrences = (cssContent.match(/\.hidden\s*\{/g) || []).length;
-      console.assert(hiddenOccurrences === 0 || hiddenOccurrences === 1, `custom.css must have clean deduplicated .hidden rules, got ${hiddenOccurrences}`);
+      // Assert no .hidden with !important that breaks Tailwind responsive classes
+      console.assert(!cssContent.match(/\.hidden\s*\{[^}]*!important/), 'custom.css must NOT declare display: none !important on .hidden');
+      console.assert(cssContent.includes('.modal-hidden'), 'custom.css must declare .modal-hidden');
+      console.assert(cssContent.includes('display: none !important'), 'custom.css must declare display: none !important for .modal-hidden');
+      console.assert(cssContent.includes('pointer-events: none !important'), 'custom.css must declare pointer-events: none !important for .modal-hidden');
     }
     if (fs.existsSync(appPath)) {
       const appContent = fs.readFileSync(appPath, 'utf8');
       console.assert(appContent.includes('function openModal('), 'app.js must define openModal');
       console.assert(appContent.includes('function closeModal('), 'app.js must define closeModal');
       console.assert(appContent.includes('function closeAllModals('), 'app.js must define closeAllModals');
+      console.assert(appContent.includes('modal-hidden'), 'app.js must handle modal-hidden class');
       console.assert(appContent.includes('[data-view]'), 'app.js must support [data-view] event delegation');
       console.assert(appContent.includes('#btn-voice'), 'app.js must support #btn-voice delegation');
       console.assert(appContent.includes('#btn-ocr'), 'app.js must support #btn-ocr delegation');

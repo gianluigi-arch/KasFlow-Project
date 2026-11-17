@@ -47,14 +47,16 @@ function toggleDarkMode() {
 }
 
 function initApp() {
-  // Alias query compatibility for #transaction-modal & #voice-modal, etc.
+  // Alias query compatibility for #transaction-modal, #modalVoice, etc.
   if (typeof document !== 'undefined') {
     const origGetElementById = document.getElementById.bind(document);
     document.getElementById = function (id) {
-      if (id === 'transaction-modal' || id === 'modal-manual') return origGetElementById('tx-modal');
-      if (id === 'voice-modal' || id === 'modal-voice') return origGetElementById('voice-overlay');
-      if (id === 'modal-ocr') return origGetElementById('ocr-modal');
-      if (id === 'modal-budget') return origGetElementById('budget-modal');
+      if (id === 'transaction-modal' || id === 'modal-manual' || id === 'modalTransaction') return origGetElementById('tx-modal') || origGetElementById('modalTransaction');
+      if (id === 'voice-modal' || id === 'modal-voice' || id === 'modalVoice') return origGetElementById('voice-overlay') || origGetElementById('modalVoice');
+      if (id === 'modal-ocr' || id === 'modalOCR') return origGetElementById('ocr-modal') || origGetElementById('modalOCR');
+      if (id === 'modal-budget' || id === 'modalBudgetSettings') return origGetElementById('budget-modal') || origGetElementById('modalBudgetSettings');
+      if (id === 'modalTargetPiggy') return origGetElementById('goal-modal') || origGetElementById('modalTargetPiggy');
+      if (id === 'modalExport') return origGetElementById('modalExport') || origGetElementById('export-modal');
       if (id === 'targetDate' || id === 'goal-deadline-input') return origGetElementById('targetDate') || origGetElementById('goal-deadline-input');
       if (id === 'importJsonInput' || id === 'import-json-input') return origGetElementById('importJsonInput') || origGetElementById('import-json-input');
       if (id === 'wallpaper-layer') return origGetElementById('wallpaper-layer') || origGetElementById('ambient-wallpaper');
@@ -311,15 +313,27 @@ function resolveModal(modalId) {
     const map = {
       'modal-voice': 'voice-overlay',
       'voice-modal': 'voice-overlay',
+      'modalVoice': 'voice-overlay',
       'modal-ocr': 'ocr-modal',
+      'modalOCR': 'ocr-modal',
       'modal-manual': 'tx-modal',
       'transaction-modal': 'tx-modal',
+      'modalTransaction': 'tx-modal',
       'modal-budget': 'budget-modal',
-      'budget-modal': 'modal-budget'
+      'budget-modal': 'budget-modal',
+      'modalBudgetSettings': 'budget-modal',
+      'modalTargetPiggy': 'goal-modal',
+      'goal-modal': 'goal-modal',
+      'deposit-modal': 'deposit-modal',
+      'modalExport': 'modalExport',
+      'export-modal': 'modalExport'
     };
     if (map[modalId]) {
       el = document.getElementById(map[modalId]);
     }
+  }
+  if (el && el.classList && el.classList.contains('contents')) {
+    return el.closest('.fixed.inset-0.z-50') || el.parentElement || el;
   }
   return el;
 }
@@ -327,6 +341,7 @@ function resolveModal(modalId) {
 function openModal(modalId) {
   const el = resolveModal(modalId);
   if (!el) return;
+  el.classList.remove('modal-hidden');
   el.classList.remove('hidden');
   if (typeof document !== 'undefined' && document.body) {
     document.body.classList.add('overflow-hidden');
@@ -336,9 +351,10 @@ function openModal(modalId) {
 function closeModal(modalId) {
   const el = resolveModal(modalId);
   if (!el) return;
+  el.classList.add('modal-hidden');
   el.classList.add('hidden');
   if (typeof document !== 'undefined' && document.body) {
-    if (!document.querySelector('.fixed.inset-0.z-50:not(.hidden)')) {
+    if (!document.querySelector('.fixed.inset-0.z-50:not(.modal-hidden):not(.hidden)')) {
       document.body.classList.remove('overflow-hidden');
     }
   }
@@ -354,7 +370,8 @@ function hideModal(modal) {
 
 function closeAllModals() {
   if (typeof document !== 'undefined') {
-    document.querySelectorAll('.fixed.inset-0.z-50, [id$="-modal"], [id$="-overlay"], [id^="modal-"]').forEach(m => {
+    document.querySelectorAll('.fixed.inset-0.z-50, [id$="-modal"], [id$="-overlay"], [id^="modal-"], [id^="modal"]').forEach(m => {
+      m.classList.add('modal-hidden');
       m.classList.add('hidden');
     });
     if (document.body) {

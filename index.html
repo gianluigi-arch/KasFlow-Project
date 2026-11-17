@@ -79,9 +79,9 @@
   <div class="min-h-screen flex flex-col lg:flex-row">
 
     <!-- ========================================== -->
-    <!-- Desktop Left Sidebar (w-60, >= 1024px)     -->
+    <!-- Desktop Left Sidebar (w-64, >= 1024px)     -->
     <!-- ========================================== -->
-    <aside class="w-60 shrink-0 hidden lg:flex flex-col justify-between bg-white/95 dark:bg-zinc-950/80 border-r border-zinc-200/80 dark:border-zinc-800 h-screen sticky top-0 px-4 py-6 z-30 transition-colors backdrop-blur-md">
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 justify-between bg-white/95 dark:bg-zinc-950/80 border-r border-zinc-200/80 dark:border-zinc-800 h-screen sticky top-0 px-4 py-6 z-30 transition-colors backdrop-blur-md">
       <div class="space-y-6">
         <!-- Logo KasFlow (Clean & Craftsmanship, No Debug Badge) -->
         <div class="flex items-center space-x-3 px-2 cursor-pointer" onclick="switchTab('home')">
@@ -570,8 +570,9 @@
   <!-- ========================================== -->
 
   <!-- Voice Listening Overlay Modal -->
-  <div id="voice-overlay" data-modal="voice" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="voice-overlay" data-modal="voice" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="modal-voice" class="contents"></div>
+    <div id="modalVoice" class="contents"></div>
     <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content text-center space-y-5">
       <div class="flex justify-between items-center text-xs text-zinc-400">
         <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-rose-950/50 text-rose-400 font-semibold border border-rose-900/50">
@@ -611,8 +612,9 @@
   </div>
 
   <!-- OCR Receipt Processing Modal -->
-  <div id="ocr-modal" data-modal="ocr" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="ocr-modal" data-modal="ocr" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="modal-ocr" class="contents"></div>
+    <div id="modalOCR" class="contents"></div>
     <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content text-center space-y-4">
       <div class="flex justify-between items-center text-xs text-zinc-400">
         <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-950/50 text-blue-400 font-semibold border border-blue-900/50">
@@ -648,8 +650,9 @@
   </div>
 
   <!-- Quick / Review Transaction Modal -->
-  <div id="tx-modal" data-modal="manual" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="tx-modal" data-modal="manual" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="modal-manual" class="contents"></div>
+    <div id="modalTransaction" class="contents"></div>
     <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <div class="flex items-center space-x-2">
@@ -744,7 +747,8 @@
   </div>
 
   <!-- Modal Tambah Target Impian -->
-  <div id="goal-modal" data-modal="goal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="goal-modal" data-modal="goal" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modalTargetPiggy" class="contents"></div>
     <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <h3 class="text-sm font-bold text-white">Tambah Target Celengan</h3>
@@ -780,7 +784,7 @@
   </div>
 
   <!-- Modal Setor Tabungan Celengan -->
-  <div id="deposit-modal" data-modal="deposit" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="deposit-modal" data-modal="deposit" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <h3 class="text-sm font-bold text-white">Setor ke Celengan</h3>
@@ -806,17 +810,44 @@
   </div>
 
   <!-- Modal Budget -->
-  <div id="budget-modal" data-modal="budget" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="budget-modal" data-modal="budget" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="modal-budget" class="contents"></div>
+    <div id="modalBudgetSettings" class="contents"></div>
     <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <h3 class="text-sm font-bold text-white">Kelola Pagu Anggaran</h3>
-        <button type="button" data-close-modal="budget-modal" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
+        <button type="button" data-close-modal="budget-modal" onclick="closeModal('budget-modal')" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
       <div class="py-4 text-xs text-zinc-400">
         Atur dan pantau batas anggaran setiap kategori belanja di tab Pagu Anggaran.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Export / Backup Restore -->
+  <div id="modalExport" data-modal="export" class="modal-hidden hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="export-modal" class="contents"></div>
+    <div class="relative w-full max-w-md mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto pointer-events-auto modal-content">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <h3 class="text-sm font-bold text-white">Ekspor & Cadangkan Data</h3>
+        <button type="button" data-close-modal="modalExport" onclick="closeModal('modalExport')" class="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+      <div class="py-4 space-y-3">
+        <p class="text-xs text-zinc-400">Unduh cadangan data KasFlow dalam format CSV atau JSON:</p>
+        <div class="flex flex-col gap-2">
+          <button onclick="window.KasFlowDB.exportTransactionsToCSV(); closeModal('modalExport');" class="w-full py-2.5 px-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-semibold text-xs rounded-xl border border-emerald-500/30 flex items-center justify-center space-x-2 transition">
+            <i class="ph-bold ph-file-csv text-base"></i>
+            <span>Ekspor Riwayat Transaksi (CSV)</span>
+          </button>
+          <button onclick="window.KasFlowDB.exportBackupJSON(); closeModal('modalExport');" class="w-full py-2.5 px-3 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 font-semibold text-xs rounded-xl border border-blue-500/30 flex items-center justify-center space-x-2 transition">
+            <i class="ph-bold ph-download-simple text-base"></i>
+            <span>Ekspor Cadangan Lengkap (JSON)</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>

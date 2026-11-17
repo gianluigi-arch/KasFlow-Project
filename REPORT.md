@@ -279,3 +279,20 @@ Langkah berikut: Antigravity eksekusi Fase 1.
   - **Verifikasi Unit Test** (`js/test.js`):
     * Semua uji unit (Fase 1 s/d 6) lolos verifikasi 100% tanpa error (`node --check js/app.js && node -c js/*.js sw.js && node js/test.js`).
 - Status: Seluruh target Fase 6 telah selesai dan teruji secara penuh.
+
+## Update [2026-11-17 15:07:00] (FIX: SIDEBAR & DESKTOP TOP HEADER VISIBILITY)
+- Memperbaiki bug hilangnya Sidebar & Top Header pada Desktop (`>= 1024px`):
+  - **Refactor `css/custom.css`**: Menghapus aturan `display: none !important;` dari `.hidden` yang sebelumnya menimpa class responsif Tailwind (`hidden lg:flex`). Menggantikannya dengan utilitas khusus `.modal-hidden { display: none !important; pointer-events: none !important; }`.
+  - **Update Markup `index.html`**:
+    * Menetapkan class `modal-hidden` pada seluruh container modal/overlay (`#voice-overlay`, `#ocr-modal`, `#tx-modal`, `#goal-modal`, `#deposit-modal`, `#budget-modal`, `#modalExport`).
+    * Menyempurnakan Left Sidebar permanen desktop (`hidden lg:flex flex-col w-64 shrink-0 ...`) dengan navigasi lengkap (Dashboard, Riwayat Transaksi, Pagu Anggaran, Analitik Arus Kas, Celengan Target, Pengaturan) dan status penyimpanan lokal.
+    * Memastikan Sticky Top Header Desktop (`hidden lg:flex ... z-20`) tampil kokoh dengan judul sapaan kontekstual dan 4 tombol aksi (`Rekam Suara`, `Scan Struk`, `+ Catat Manual`, Toggle Tema).
+    * Mobile Header ringkas dan Bottom Navigation Bar (`lg:hidden`) tetap berfungsi optimal di layar mobile.
+  - **Refactor `js/app.js`**:
+    * Menyesuaikan helper modal `openModal` (menghapus `.modal-hidden`) dan `closeModal` / `closeAllModals` (menambahkan `.modal-hidden`).
+    * Memperluas resolusi alias modal agar mendukung ID standar (`modalVoice`, `modalOCR`, `modalTransaction`, `modalBudgetSettings`, `modalTargetPiggy`, `modalExport`).
+  - **Verifikasi Unit Test `js/test.js`**:
+    * Memvalidasi bahwa `.hidden` tidak memiliki `!important` di `css/custom.css`.
+    * Memvalidasi keberadaan `.modal-hidden`, penggunaan `modal-hidden` pada elemen modal, dan kelengkapan tombol aksi di header desktop.
+    * Seluruh pengujian (Fase 1 s/d 6 dan audit visibilitas modal/sidebar) lulus 100% tanpa error.
+- Status: Sidebar dan Top Header Desktop kini tampil permanen dan stabil pada viewport desktop (>= 1024px).

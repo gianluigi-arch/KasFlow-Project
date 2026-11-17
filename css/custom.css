@@ -19,11 +19,8 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Modal & Hidden Visibility Safeguard */
-.hidden,
-[id$="-modal"].hidden,
-[id$="-overlay"].hidden,
-[id^="modal-"].hidden {
+/* Modal Visibility Safeguard (Preserves Tailwind responsive classes like hidden lg:flex) */
+.modal-hidden {
   display: none !important;
   pointer-events: none !important;
 }
