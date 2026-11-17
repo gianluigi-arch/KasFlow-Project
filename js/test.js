@@ -309,7 +309,7 @@ CASH 50.000
   console.log('[KasFlow Test] All Fase 4 Celengan, CSV & Analytics unit tests verified successfully!');
 
   // ==========================================
-  // FASE 5: Default Dark Mode & Ambient Wallpaper Tests
+  // FASE 5: Default Dark Mode, Ambient Wallpaper & Dual-Theme Tests
   // ==========================================
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const ambientWallpaper = document.getElementById('ambient-wallpaper');
@@ -322,6 +322,20 @@ CASH 50.000
     if (savedTheme !== 'light') {
       console.assert(document.documentElement.classList.contains('dark'), 'document.documentElement must have class "dark" by default');
     }
+
+    // Dual-Theme Switching Test
+    // 1. Switch to light
+    document.documentElement.classList.remove('dark');
+    console.assert(!document.documentElement.classList.contains('dark'), 'Theme should switch to light mode');
+    console.assert(document.body.classList.contains('bg-zinc-50'), 'Body must support bg-zinc-50 in light mode');
+    console.assert(document.body.classList.contains('text-zinc-900'), 'Body must have text-zinc-900 in light mode for readability');
+    console.assert(ambientWallpaper.classList.contains('bg-zinc-50'), 'Wallpaper must have bg-zinc-50 in light mode');
+
+    // 2. Restore to default dark
+    if (savedTheme !== 'light') {
+      document.documentElement.classList.add('dark');
+      console.assert(document.documentElement.classList.contains('dark'), 'Theme restored to default dark mode');
+    }
   } else if (typeof require === 'function') {
     const fs = require('fs');
     const path = require('path');
@@ -331,6 +345,8 @@ CASH 50.000
       console.assert(htmlContent.includes('id="ambient-wallpaper"'), 'index.html must contain #ambient-wallpaper');
       console.assert(htmlContent.includes('id="interactive-spotlight"'), 'index.html must contain #interactive-spotlight');
       console.assert(htmlContent.includes("localStorage.getItem('kasflow_theme') === 'light'"), 'index.html head script must check kasflow_theme');
+      console.assert(htmlContent.includes('bg-zinc-50 dark:bg-[#050608]'), 'index.html body and wallpaper must support dual-theme');
+      console.assert(htmlContent.includes('text-zinc-900 dark:text-zinc-100'), 'index.html body must support dual-theme text contrast');
     }
     // Theme logic simulation test
     const resolveTheme = (saved) => (saved === 'light' ? 'light' : 'dark');
@@ -340,7 +356,7 @@ CASH 50.000
     console.assert(resolveTheme('light') === 'light', 'Theme when light must be light');
   }
 
-  console.log('[KasFlow Test] All Fase 5 Default Dark Mode & Ambient Wallpaper unit tests verified successfully!');
+  console.log('[KasFlow Test] All Fase 5 Default Dark Mode & Dual-Theme Contrast tests verified successfully!');
 
   // 8. Restore Default Data if Running in Browser so user sees initial sample
   if (typeof window !== 'undefined') {
