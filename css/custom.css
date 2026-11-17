@@ -19,6 +19,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Modal & Hidden Visibility Safeguard */
+.hidden,
+[id$="-modal"].hidden,
+[id$="-overlay"].hidden {
+  display: none !important;
+  pointer-events: none !important;
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 5px;

@@ -47,6 +47,16 @@ function toggleDarkMode() {
 }
 
 function initApp() {
+  // Alias query compatibility for #transaction-modal & #voice-modal
+  if (typeof document !== 'undefined') {
+    const origGetElementById = document.getElementById.bind(document);
+    document.getElementById = function (id) {
+      if (id === 'transaction-modal') return origGetElementById('tx-modal');
+      if (id === 'voice-modal') return origGetElementById('voice-overlay');
+      return origGetElementById(id);
+    };
+  }
+
   setupEventListeners();
   renderAll();
 }
@@ -69,7 +79,7 @@ function registerServiceWorker() {
         console.warn('[KasFlow PWA] Service Worker registration failed:', err);
         if (swLabel) {
           swLabel.textContent = 'Tidak aktif (Dev mode)';
-          swLabel.className = 'font-semibold text-slate-500';
+          swLabel.className = 'font-semibold text-zinc-500';
         }
       });
   } else {
@@ -130,6 +140,27 @@ function setupEventListeners() {
       }
     }, { passive: true });
   }
+
+  // Global Escape key listener to close any active modal
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      closeAllModals();
+    }
+  });
+
+  // Window drag & drop image handler for Receipt OCR
+  window.addEventListener('dragover', (e) => {
+    e.preventDefault();
+  });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
+      if (file.type && file.type.startsWith('image/')) {
+        handleReceiptFileSelected({ target: { files: [file] } });
+      }
+    }
+  });
 }
 
 /**
@@ -181,16 +212,41 @@ function switchTab(tabId) {
 }
 
 /**
+ * Modal Visibility & Pointer Event Helpers
+ */
+function showModal(modal) {
+  if (!modal) return;
+  modal.classList.remove('hidden', 'pointer-events-none');
+  modal.classList.add('flex', 'pointer-events-auto');
+}
+
+function hideModal(modal) {
+  if (!modal) return;
+  modal.classList.add('hidden', 'pointer-events-none');
+  modal.classList.remove('flex', 'pointer-events-auto');
+}
+
+function closeAllModals() {
+  closeTxModal();
+  closeGoalModal();
+  closeDepositModal();
+  cancelReceiptScan();
+  if (typeof window !== 'undefined' && window.KasFlowVoice && typeof window.KasFlowVoice.stopListening === 'function') {
+    window.KasFlowVoice.stopListening();
+  }
+}
+
+/**
  * Filter Transactions (All, Expense, Income)
  */
 function filterTx(type) {
   currentFilter = type;
   document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition';
   });
   const activeBtn = document.getElementById(`filter-btn-${type}`);
   if (activeBtn) {
-    activeBtn.className = 'filter-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white font-semibold shadow-sm transition';
+    activeBtn.className = 'filter-btn px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white font-semibold shadow-xs transition';
   }
   renderTransactionsList();
 }
@@ -200,7 +256,7 @@ function filterTx(type) {
  */
 function openTxModal(prefill = {}) {
   const modal = document.getElementById('tx-modal');
-  modal.classList.remove('hidden');
+  showModal(modal);
 
   setTxType(prefill.type || 'expense');
 
@@ -246,7 +302,7 @@ function openTxModal(prefill = {}) {
 
 function closeTxModal() {
   const modal = document.getElementById('tx-modal');
-  modal.classList.add('hidden');
+  hideModal(modal);
   const voiceBanner = document.getElementById('voice-review-banner');
   if (voiceBanner) voiceBanner.classList.add('hidden');
   const receiptBanner = document.getElementById('receipt-review-banner');
@@ -352,7 +408,7 @@ async function handleReceiptFileSelected(event) {
   const statusText = document.getElementById('ocr-status-text');
 
   if (previewImg) previewImg.src = URL.createObjectURL(file);
-  if (ocrModal) ocrModal.classList.remove('hidden');
+  showModal(ocrModal);
   if (progressBar) progressBar.style.width = '10%';
   if (progressText) progressText.textContent = '10%';
   if (statusText) statusText.textContent = 'Mempersiapkan gambar...';
@@ -393,7 +449,7 @@ async function handleReceiptFileSelected(event) {
 
 function cancelReceiptScan() {
   const ocrModal = document.getElementById('ocr-modal');
-  if (ocrModal) ocrModal.classList.add('hidden');
+  hideModal(ocrModal);
   const previewImg = document.getElementById('ocr-preview-img');
   if (previewImg && previewImg.src.startsWith('blob:')) {
     URL.revokeObjectURL(previewImg.src);
@@ -407,7 +463,7 @@ function cancelReceiptScan() {
 function openGoalModal() {
   const modal = document.getElementById('goal-modal');
   if (!modal) return;
-  modal.classList.remove('hidden');
+  showModal(modal);
   document.getElementById('goal-name-input').value = '';
   document.getElementById('goal-target-input').value = '';
   document.getElementById('goal-current-input').value = '';
@@ -416,7 +472,7 @@ function openGoalModal() {
 
 function closeGoalModal() {
   const modal = document.getElementById('goal-modal');
-  if (modal) modal.classList.add('hidden');
+  hideModal(modal);
 }
 
 function handleSaveGoal(event) {
@@ -446,7 +502,7 @@ function handleSaveGoal(event) {
 function openDepositModal(id, name) {
   const modal = document.getElementById('deposit-modal');
   if (!modal) return;
-  modal.classList.remove('hidden');
+  showModal(modal);
   document.getElementById('deposit-goal-id').value = id;
   document.getElementById('deposit-goal-name').textContent = name;
   const inputAmt = document.getElementById('deposit-amount-input');
@@ -456,7 +512,7 @@ function openDepositModal(id, name) {
 
 function closeDepositModal() {
   const modal = document.getElementById('deposit-modal');
-  if (modal) modal.classList.add('hidden');
+  hideModal(modal);
 }
 
 function handleSaveDeposit(event) {
@@ -981,4 +1037,7 @@ if (typeof window !== 'undefined') {
   window.triggerImportJSON = triggerImportJSON;
   window.handleImportJSONFile = handleImportJSONFile;
   window.formatInputRupiah = formatInputRupiah;
+  window.showModal = showModal;
+  window.hideModal = hideModal;
+  window.closeAllModals = closeAllModals;
 }

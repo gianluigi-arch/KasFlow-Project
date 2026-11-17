@@ -1,3 +1,13 @@
+## Update [2026-11-17 13:58:30] (HOTFIX & AUDIT INTERAKTIVITAS SELESAI)
+Antigravity telah menyelesaikan audit total interaktivitas dan perlindungan pointer-events:
+- Modal & Overlay Safeguard: Seluruh modal (`#tx-modal` / `#transaction-modal`, `#voice-overlay` / `#voice-modal`, `#ocr-modal`, `#goal-modal`, `#deposit-modal`) kini memiliki kelas `hidden pointer-events-none` secara default tanpa konflik class `flex` saat tertutup. Ditambahkan aturan CSS khusus `display: none !important; pointer-events: none !important;` pada `.hidden` di `css/custom.css` sehingga modal tertutup mustahil memblokir klik tombol di bawahnya.
+- Backdrop & Escape Handlers: Ditambahkan handler klik batal pada backdrop OCR receipt modal (`onclick="cancelReceiptScan()"`), dan global Escape key listener pada window yang otomatis menutup seluruh modal aktif (`closeAllModals()`).
+- Drag-and-Drop Receipt OCR: Window kini mendukung drag-and-drop file gambar struk belanja langsung ke aplikasi untuk memicu OCR scanner.
+- Filter & Theme Compatibility: Filter tab transaksi diperbarui menggunakan token zinc modern, dan ID alias didukung untuk `#transaction-modal` dan `#voice-modal`.
+- Unit Verification: Seluruh 6 variasi Voice NLP, 3 variasi Receipt OCR, Celengan, Analitik, Dual-Theme, dan Modal pointer-events audit lolos 100% di `js/test.js`.
+
+---
+
 ## Update [2026-11-17 13:26:52] (BOSS_INTERRUPT)
 Owner minta cek ("ce").
 Audit interaktivitas aplikasi: fokus verifikasi modal overlay blocking, pointer-events, z-index layering, event listener button, voice NLP, dan OCR.

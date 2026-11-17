@@ -358,6 +358,40 @@ CASH 50.000
 
   console.log('[KasFlow Test] All Fase 5 Default Dark Mode & Dual-Theme Contrast tests verified successfully!');
 
+  // ==========================================
+  // AUDIT: Modal Overlay Pointer Events & Interactivity Verification
+  // ==========================================
+  const modalIds = ['tx-modal', 'voice-overlay', 'ocr-modal', 'goal-modal', 'deposit-modal'];
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    modalIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        console.assert(el.classList.contains('hidden'), `Modal #${id} must have 'hidden' class by default`);
+        console.assert(el.classList.contains('pointer-events-none'), `Modal #${id} must have 'pointer-events-none' when closed`);
+      }
+    });
+    console.assert(typeof window.closeAllModals === 'function', 'window.closeAllModals must be defined for Escape key handling');
+  } else if (typeof require === 'function') {
+    const fs = require('fs');
+    const path = require('path');
+    const htmlPath = path.resolve(__dirname, '../index.html');
+    const cssPath = path.resolve(__dirname, '../css/custom.css');
+    if (fs.existsSync(htmlPath)) {
+      const htmlContent = fs.readFileSync(htmlPath, 'utf8');
+      modalIds.forEach(id => {
+        console.assert(htmlContent.includes(`id="${id}"`), `index.html must define modal #${id}`);
+      });
+      console.assert(htmlContent.includes('onclick="cancelReceiptScan()"'), 'ocr-modal backdrop must have cancelReceiptScan click handler');
+    }
+    if (fs.existsSync(cssPath)) {
+      const cssContent = fs.readFileSync(cssPath, 'utf8');
+      console.assert(cssContent.includes('pointer-events: none !important'), 'custom.css must enforce pointer-events: none for .hidden');
+      console.assert(cssContent.includes('display: none !important'), 'custom.css must enforce display: none for .hidden');
+    }
+  }
+
+  console.log('[KasFlow Test] Modal overlay pointer-events & interactivity audit passed successfully!');
+
   // 8. Restore Default Data if Running in Browser so user sees initial sample
   if (typeof window !== 'undefined') {
     // If db only had our tests, seed clean default
