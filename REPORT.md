@@ -1,3 +1,16 @@
+## Update [2026-11-17 18:28:26] (REVIEW)
+Fase 12 tuntas. Indikator navigasi aktif desktop dan mobile terpasang.
+
+Temuan audit:
+- Visual state: Class `.is-active` beri highlight emerald pada sidebar desktop dan pill icon pada bottom bar mobile. Transisi mulus tanpa layout shift.
+- Integrasi logic: Fungsi `updateActiveNav` tangani alias view (`dashboard`/`home`, `budget`/`budgets`, `savings`/`goals`). Atribut `aria-current="page"` sinkron.
+- Cache: Service Worker naik ke `kasflow-v3`. Aset baru langsung aktif.
+- Testing: Suite unit test lolos 100%.
+
+Seluruh target roadmap tuntas. Aplikasi siap produksi.
+
+---
+
 ## Update [2026-11-17 18:21:43] (BOSS_INTERRUPT)
 Owner minta highlight navigasi aktif. Desktop sidebar dan mobile bottom bar belum sinkron jelas.
 
