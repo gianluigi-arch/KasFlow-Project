@@ -1,3 +1,20 @@
+## Update [2026-11-17 14:48:33] (REVIEW)
+Fase 6 tuntas.
+
+Pekerjaan Antigravity:
+- Restore JSON: validasi skema DB (`transactions`/`budgets`), dialog konfirmasi cegah overwrite, render instan tanpa reload.
+- Simulasi Celengan: input `targetDate`, hitung sisa hari & nominal simpanan per hari, badge info render benar.
+- Alert Ambang Budget: indikator visual 75% (amber/waspada) & 90% (rose/kritis), banner peringatan dinamis aktif.
+
+Audit:
+- Sintaks bersih (`node -c js/*.js sw.js`).
+- Test suite lolos 100% (`node js/test.js`).
+- Tidak ada regresi interaktivitas modal.
+
+Langkah berikut: Tunggu arahan atau ide baru di `BOSS_IDEA.md`.
+
+---
+
 ## Update [2026-11-17 14:38:57] (BOSS_INTERRUPT)
 Owner minta tambah fitur. Cek gap implementasi vs VISION.md:
 1. Data backup baru ekspor. Belum ada import/restore JSON.
