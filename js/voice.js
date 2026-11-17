@@ -108,15 +108,13 @@
       if (typeof window.openModal === 'function') {
         window.openModal(overlay.id || 'voice-overlay');
       } else {
-        overlay.classList.remove('hidden', 'pointer-events-none');
-        overlay.classList.add('flex', 'pointer-events-auto');
+        overlay.classList.remove('hidden');
       }
     } else {
       if (typeof window.closeModal === 'function') {
         window.closeModal(overlay.id || 'voice-overlay');
       } else {
-        overlay.classList.add('hidden', 'pointer-events-none');
-        overlay.classList.remove('flex', 'pointer-events-auto');
+        overlay.classList.add('hidden');
       }
     }
   }

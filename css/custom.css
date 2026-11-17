@@ -154,12 +154,3 @@ html.dark ::-webkit-scrollbar-thumb:hover {
               #121215;
 }
 
-/* Explicit Modal & Pointer Blocking Enforcement */
-.hidden {
-  display: none !important;
-}
-#wallpaper-layer, #cursor-spotlight, .ambient-glow {
-  pointer-events: none !important;
-  z-index: -10 !important;
-}
-

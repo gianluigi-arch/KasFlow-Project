@@ -325,8 +325,7 @@ function resolveModal(modalId) {
 function openModal(modalId) {
   const el = resolveModal(modalId);
   if (!el) return;
-  el.classList.remove('hidden', 'pointer-events-none');
-  el.classList.add('flex', 'pointer-events-auto');
+  el.classList.remove('hidden');
   if (typeof document !== 'undefined' && document.body) {
     document.body.classList.add('overflow-hidden');
   }
@@ -335,8 +334,7 @@ function openModal(modalId) {
 function closeModal(modalId) {
   const el = resolveModal(modalId);
   if (!el) return;
-  el.classList.add('hidden', 'pointer-events-none');
-  el.classList.remove('flex', 'pointer-events-auto');
+  el.classList.add('hidden');
   if (typeof document !== 'undefined' && document.body) {
     if (!document.querySelector('.fixed.inset-0.z-50:not(.hidden)')) {
       document.body.classList.remove('overflow-hidden');
@@ -355,8 +353,7 @@ function hideModal(modal) {
 function closeAllModals() {
   if (typeof document !== 'undefined') {
     document.querySelectorAll('.fixed.inset-0.z-50, [id$="-modal"], [id$="-overlay"], [id^="modal-"]').forEach(m => {
-      m.classList.add('hidden', 'pointer-events-none');
-      m.classList.remove('flex', 'pointer-events-auto');
+      m.classList.add('hidden');
     });
     if (document.body) {
       document.body.classList.remove('overflow-hidden');
