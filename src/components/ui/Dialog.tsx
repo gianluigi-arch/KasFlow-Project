@@ -50,7 +50,7 @@ export function Modal({
       {/* Dialog Surface (Bottom drawer on mobile, centered dialog on desktop) */}
       <div
         className={cn(
-          "relative w-full z-10 max-h-[90vh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-100 shadow-2xl p-6 md:max-w-lg transition-transform",
+          "relative w-full z-10 max-h-[90vh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-white/[0.08] text-zinc-100 shadow-2xl p-6 md:max-w-lg transition-transform",
           className
         )}
       >

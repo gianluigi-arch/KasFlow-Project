@@ -29,7 +29,7 @@ export default function BudgetsView({
   return (
     <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-800/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.08]">
         <div>
           <h1 className="font-heading font-bold text-2xl md:text-3xl text-white tracking-tight">
             Pagu Anggaran Bulanan
@@ -64,7 +64,7 @@ export default function BudgetsView({
           return (
             <div
               key={cat}
-              className="p-5 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-700/80 transition space-y-4"
+              className="p-5 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm hover:border-zinc-700/80 transition space-y-4"
             >
               <div className="flex items-center justify-between">
                 <div>

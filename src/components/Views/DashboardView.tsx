@@ -62,7 +62,7 @@ export default function DashboardView({
   return (
     <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header Desktop (Greeting + 3 Action Buttons) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-800/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.08]">
         <div>
           <h1 className="font-heading font-bold text-2xl md:text-3xl text-white tracking-tight">
             Dashboard Keuangan
@@ -132,7 +132,7 @@ export default function DashboardView({
       {/* Bento Grid: 2 Columns */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Bento: 7-Day Expense Bar Chart */}
-        <div className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col justify-between">
+        <div className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-emerald-400" />
@@ -171,7 +171,7 @@ export default function DashboardView({
         </div>
 
         {/* Right Bento: Pagu Anggaran Overview */}
-        <div className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80">
+        <div className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <PieChart className="w-4 h-4 text-emerald-400" />
@@ -224,7 +224,7 @@ export default function DashboardView({
       </div>
 
       {/* Bottom Bento: Recent Transactions */}
-      <div className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80">
+      <div className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <ReceiptText className="w-4 h-4 text-emerald-400" />

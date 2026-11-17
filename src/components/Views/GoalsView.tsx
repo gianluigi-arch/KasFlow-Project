@@ -28,7 +28,7 @@ export default function GoalsView({ goals, onRefresh }: GoalsViewProps) {
   return (
     <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-800/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.08]">
         <div>
           <h1 className="font-heading font-bold text-2xl md:text-3xl text-white tracking-tight">
             Celengan Target Impian
@@ -49,7 +49,7 @@ export default function GoalsView({ goals, onRefresh }: GoalsViewProps) {
 
       {/* Goals Grid */}
       {goals.length === 0 ? (
-        <div className="p-12 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 text-center">
+        <div className="p-12 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm text-center">
           <div className="w-12 h-12 rounded-2xl bg-zinc-800/50 flex items-center justify-center text-zinc-500 mx-auto mb-3">
             <PiggyBank className="w-6 h-6" />
           </div>
@@ -74,7 +74,7 @@ export default function GoalsView({ goals, onRefresh }: GoalsViewProps) {
             return (
               <div
                 key={g.id}
-                className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4 hover:border-zinc-700/80 transition"
+                className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm space-y-4 hover:border-zinc-700/80 transition"
               >
                 <div className="flex items-start justify-between">
                   <div>

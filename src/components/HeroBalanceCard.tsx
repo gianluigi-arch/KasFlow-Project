@@ -14,7 +14,7 @@ export default function HeroBalanceCard({ income, expense, balance }: HeroBalanc
   const isHealthy = balance >= 0;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl p-6 md:p-8 bg-gradient-to-br from-zinc-900 via-zinc-900/90 to-zinc-950 border border-zinc-800/80 shadow-2xl">
+    <div className="relative overflow-hidden rounded-3xl p-6 md:p-8 bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm">
       {/* Subtle textured grid watermark */}
       <div className="absolute right-0 top-0 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute right-4 bottom-4 opacity-5 pointer-events-none">
@@ -44,7 +44,7 @@ export default function HeroBalanceCard({ income, expense, balance }: HeroBalanc
       </div>
 
       {/* Sub-metrics: Income & Expense */}
-      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-zinc-800/80">
+      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/[0.08]">
         {/* Pemasukan */}
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">

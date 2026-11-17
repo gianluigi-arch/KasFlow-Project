@@ -39,7 +39,7 @@ export default function AnalyticsView({
   return (
     <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header */}
-      <div className="pb-2 border-b border-zinc-800/80">
+      <div className="pb-2 border-b border-white/[0.08]">
         <h1 className="font-heading font-bold text-2xl md:text-3xl text-white tracking-tight">
           Analitik Arus Kas & Tren
         </h1>
@@ -51,7 +51,7 @@ export default function AnalyticsView({
       {/* KPI 3 Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Rasio Tabungan */}
-        <div className="p-5 rounded-3xl bg-zinc-900/60 border border-zinc-800/80">
+        <div className="p-5 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm">
           <div className="flex items-center justify-between text-zinc-400 mb-2">
             <span className="text-xs font-medium">Rasio Tabungan</span>
             <TrendingUp className="w-4 h-4 text-emerald-400" />
@@ -63,7 +63,7 @@ export default function AnalyticsView({
         </div>
 
         {/* Total Pemasukan */}
-        <div className="p-5 rounded-3xl bg-zinc-900/60 border border-zinc-800/80">
+        <div className="p-5 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm">
           <div className="flex items-center justify-between text-zinc-400 mb-2">
             <span className="text-xs font-medium">Total Pemasukan</span>
             <ArrowDownLeft className="w-4 h-4 text-emerald-400" />
@@ -75,7 +75,7 @@ export default function AnalyticsView({
         </div>
 
         {/* Total Pengeluaran */}
-        <div className="p-5 rounded-3xl bg-zinc-900/60 border border-zinc-800/80">
+        <div className="p-5 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm">
           <div className="flex items-center justify-between text-zinc-400 mb-2">
             <span className="text-xs font-medium">Total Pengeluaran</span>
             <ArrowUpRight className="w-4 h-4 text-rose-400" />
@@ -90,7 +90,7 @@ export default function AnalyticsView({
       {/* 2-Columns: Category Distribution & 7-Day Bar Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Category Breakdown */}
-        <div className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
+        <div className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm space-y-4">
           <div className="flex items-center gap-2 mb-2">
             <PieIcon className="w-4 h-4 text-emerald-400" />
             <h3 className="text-sm font-semibold text-zinc-100">Alokasi Berdasarkan Kategori</h3>
@@ -125,7 +125,7 @@ export default function AnalyticsView({
         </div>
 
         {/* 7-Day Chart */}
-        <div className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col justify-between">
+        <div className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-emerald-400" />

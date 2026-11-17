@@ -37,7 +37,7 @@ const NAV_ITEMS: { id: NavView; label: string; icon: React.ComponentType<{ class
 
 export default function Sidebar({ activeView, onSelectView }: SidebarProps) {
   return (
-    <aside className="hidden lg:flex flex-col w-64 shrink-0 h-screen sticky top-0 bg-zinc-950/80 backdrop-blur-xl border-r border-zinc-800/80 p-5 z-30 select-none">
+    <aside className="hidden lg:flex flex-col w-64 shrink-0 h-screen sticky top-0 bg-zinc-950/75 backdrop-blur-md border-r border-white/[0.08] shadow-sm p-5 z-30 select-none">
       {/* Brand Header */}
       <div className="flex items-center gap-3 px-2 py-3 mb-6">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-zinc-950">

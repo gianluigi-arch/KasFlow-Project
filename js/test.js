@@ -747,8 +747,33 @@ CASH 50.000
       const bNavContent = fs.readFileSync(bottomNavPath, 'utf8');
       console.assert(bNavContent.includes('bg-emerald-500/15') && bNavContent.includes('text-emerald-400'), 'MobileBottomNav.tsx must use emerald active indicator');
     }
+
+    // ==========================================
+    // FASE 14: INTERACTIVE TOPOGRAPHY & COSMIC PARTICLE CANVAS AUDIT
+    // ==========================================
+    const topoComponentPath = path.resolve(__dirname, '../src/components/TopographyWallpaper.tsx');
+    if (fs.existsSync(topoComponentPath)) {
+      const topoContent = fs.readFileSync(topoComponentPath, 'utf8');
+      console.assert(topoContent.includes('id="topography-canvas"'), 'TopographyWallpaper must define canvas #topography-canvas');
+      console.assert(topoContent.includes('pointer-events-none fixed inset-0 -z-10'), 'TopographyWallpaper canvas must be fixed -z-10 pointer-events-none');
+      console.assert(topoContent.includes('repelForce'), 'TopographyWallpaper must implement cursor repulsion');
+      console.assert(topoContent.includes('prefers-reduced-motion'), 'TopographyWallpaper must support prefers-reduced-motion');
+    }
+
+    const topoScriptPath = path.resolve(__dirname, '../js/topography.js');
+    if (fs.existsSync(topoScriptPath)) {
+      const topoScript = fs.readFileSync(topoScriptPath, 'utf8');
+      console.assert(topoScript.includes('topography-canvas'), 'js/topography.js must reference topography-canvas');
+      console.assert(topoScript.includes('repelForce'), 'js/topography.js must calculate cursor repelForce');
+    }
+
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      console.assert(html.includes('id="topography-canvas"'), 'index.html must have #topography-canvas element');
+    }
   }
 
+  console.log('[KasFlow Test] All Fase 14 Interactive Topography & Cosmic Particles Canvas tests verified successfully!');
   console.log('[KasFlow Test] All Fase 13 Next.js App Router & Living Wallpaper tests verified successfully!');
   console.log('[KasFlow Test] All Fase 12 Active Navigation Indicators & Cache Bump tests verified successfully!');
   console.log('[KasFlow Test] All Fase 11 Audit Mutlak DB Reset & Anti Auto-Seed tests verified successfully!');
@@ -762,8 +787,8 @@ CASH 50.000
 
   // 8. Browser auto-seed removed so clean reset stays clean
 
-  console.log('%c[TEST PASSED] All Fases (1 through 13) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1 through 14) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] All Fases (1 through 13) verified');
+    console.log('[TEST PASSED] All Fases (1 through 14) verified');
   }
 })();

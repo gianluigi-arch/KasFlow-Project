@@ -104,7 +104,7 @@ export default function SettingsView({ onRefresh }: SettingsViewProps) {
   return (
     <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header */}
-      <div className="pb-2 border-b border-zinc-800/80">
+      <div className="pb-2 border-b border-white/[0.08]">
         <h1 className="font-heading font-bold text-2xl md:text-3xl text-white tracking-tight">
           Setelan & Manajemen Data
         </h1>
@@ -114,7 +114,7 @@ export default function SettingsView({ onRefresh }: SettingsViewProps) {
       </div>
 
       {/* Storage Information Card */}
-      <div className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-3">
+      <div className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm space-y-3">
         <div className="flex items-center gap-2.5 text-zinc-200">
           <Database className="w-5 h-5 text-emerald-400" />
           <h3 className="font-semibold text-sm">Status Penyimpanan Offline</h3>
@@ -129,7 +129,7 @@ export default function SettingsView({ onRefresh }: SettingsViewProps) {
       </div>
 
       {/* Backup & Restore */}
-      <div className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
+      <div className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm space-y-4">
         <h3 className="font-semibold text-sm text-zinc-100">Cadangkan & Pulihkan Data</h3>
         <p className="text-xs text-zinc-400">
           Simpan file cadangan JSON untuk memindahkan data ke perangkat lain atau memulihkan catatan.
@@ -159,7 +159,7 @@ export default function SettingsView({ onRefresh }: SettingsViewProps) {
       </div>
 
       {/* Simulation / Demo Seed */}
-      <div className="p-5 md:p-6 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
+      <div className="p-5 md:p-6 rounded-3xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.08] shadow-sm space-y-4">
         <h3 className="font-semibold text-sm text-zinc-100">Data Simulasi</h3>
         <p className="text-xs text-zinc-400">
           Isi simulasi transaksi contoh (gaji, makan, ojek, belanja) dan pagu anggaran untuk melihat tampilan dashboard yang penuh.
