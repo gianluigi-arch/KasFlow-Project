@@ -390,6 +390,29 @@ CASH 50.000
     }
   }
 
+  // Test Backup Import & Error Handling
+  const backupPayload = JSON.stringify({
+    app: 'KasFlow',
+    version: '2.0.0',
+    db: {
+      settings: { currency: 'IDR' },
+      budgets: { monthlyLimit: 4000000, categories: {} },
+      transactions: [{ id: 'tx_backup_test_1', type: 'expense', amount: 50000, category: 'Makan', note: 'Bakso', date: '2026-11-05' }]
+    },
+    goals: [{ id: 'goal_backup_test_1', name: 'Liburan', targetAmount: 5000000, currentAmount: 1000000, deadline: '2026-12-31' }]
+  });
+  const importSuccess = dbModule.importBackupJSON(backupPayload);
+  console.assert(importSuccess === true, 'importBackupJSON should return true on success');
+  console.assert(getDB().transactions.some(t => t.id === 'tx_backup_test_1'), 'Imported tx must exist in database');
+
+  let importErrorThrown = false;
+  try {
+    dbModule.importBackupJSON('{ corrupted json');
+  } catch (e) {
+    importErrorThrown = true;
+  }
+  console.assert(importErrorThrown, 'importBackupJSON must throw error on corrupted JSON');
+
   console.log('[KasFlow Test] Modal overlay pointer-events & interactivity audit passed successfully!');
 
   // 8. Restore Default Data if Running in Browser so user sees initial sample
