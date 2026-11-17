@@ -5,4 +5,4 @@
 - [x] Craftsmanship & UI/UX Overhaul: Fintech Obsidian Surfaces & Date Sync Bugfix
 - [x] Fase 5: Default Dark Mode Obsidian & Wallpaper Interaktif Tailwind
 - [x] Stabilisasi: Perbaikan Dual-Theme Fallback (Light Mode Fix) & Final QA
-- [ ] Hotfix & Audit Interaktivitas: Perbaiki overlay klik macet, validasi event listener & seluruh fitur
+- [/] Hotfix & Audit Interaktivitas: Verifikasi modal z-index, click handler, voice NLP, OCR, dan export
