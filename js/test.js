@@ -592,6 +592,10 @@ CASH 50.000
       console.assert(appJs.includes("text-zinc-300") && appJs.includes("bg-white/[0.04]"), 'app.js CATEGORY_ICONS must use monochrome precision badges');
       console.assert(appJs.includes('renderMiniActivity'), 'app.js must implement renderMiniActivity');
       console.assert(appJs.includes('divide-y divide-white/[0.06]'), 'app.js category budget list must use dense divide-y styling');
+      console.assert(appJs.includes('h-16 flex items-end justify-between gap-2 pt-3'), 'app.js mini bar chart must use h-16 container');
+      console.assert(appJs.includes('bg-emerald-500 hover:bg-emerald-400 rounded-t-sm transition-all cursor-pointer'), 'app.js mini bar must use styled classes');
+      console.assert(appJs.includes('min-h-[10px]'), 'app.js mini bar must have min-h-[10px]');
+      console.assert(appJs.includes('h-[3px] bg-white/[0.08] rounded-full w-full'), 'app.js mini bar zero expense must use baseline');
     }
 
     if (fs.existsSync(htmlPath)) {
@@ -602,6 +606,8 @@ CASH 50.000
       console.assert(html.includes('id="panel-mini-activity"'), 'index.html must define #panel-mini-activity container for desktop balance');
       console.assert(html.includes('items-end sm:items-center'), 'index.html modals must support sm:items-center for responsive drawers');
       console.assert(html.includes('rounded-t-3xl') && html.includes('sm:rounded-2xl'), 'index.html modals must support rounded-t-3xl and sm:rounded-2xl');
+      console.assert(html.includes('Penyimpanan Lokal Aktif'), 'index.html sidebar status must display Penyimpanan Lokal Aktif');
+      console.assert(html.includes('Data aman di browser lokal Anda'), 'index.html sidebar status must display subtitle');
     }
   }
 

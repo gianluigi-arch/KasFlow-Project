@@ -1007,19 +1007,20 @@ function renderMiniActivity() {
   }
 
   const barsHtml = dayData.map(d => {
-    const pct = maxDayExpense > 0 ? Math.max(10, Math.round((d.amount / maxDayExpense) * 100)) : 10;
     const isToday = d.date === todayDateStr;
-    const barBg = d.amount > 0 
-      ? (isToday ? 'bg-emerald-400' : 'bg-white/20 group-hover:bg-white/40') 
-      : 'bg-white/[0.06]';
-    const formatted = window.KasFlowDB.formatRupiah(d.amount);
+    const nominalFormatted = window.KasFlowDB.formatRupiah(d.amount);
+    const heightPercent = maxDayExpense > 0 ? Math.max(10, Math.round((d.amount / maxDayExpense) * 100)) : 10;
+
+    const barEl = d.amount > 0
+      ? `<div class="w-full max-w-[20px] min-h-[10px] bg-emerald-500 hover:bg-emerald-400 rounded-t-sm transition-all cursor-pointer" style="height: ${heightPercent}%;"></div>`
+      : `<div class="h-[3px] bg-white/[0.08] rounded-full w-full max-w-[20px]"></div>`;
 
     return `
-      <div class="flex-1 flex flex-col items-center group relative" title="${d.date}: ${formatted}">
-        <div class="w-full flex-1 flex items-end justify-center pb-1">
-          <div class="w-full max-w-[20px] rounded-sm ${barBg} transition-all duration-300" style="height: ${pct}%"></div>
+      <div class="flex-1 flex flex-col items-center justify-end h-full group" title="${d.label}: ${nominalFormatted}">
+        <div class="w-full flex-1 flex items-end justify-center">
+          ${barEl}
         </div>
-        <span class="text-[10px] font-mono ${isToday ? 'text-emerald-400 font-bold' : 'text-zinc-500'}">${d.label}</span>
+        <span class="text-[10px] ${isToday ? 'text-emerald-400 font-bold' : 'text-zinc-500'} text-center mt-1.5 font-mono">${d.label}</span>
       </div>
     `;
   }).join('');
@@ -1041,7 +1042,7 @@ function renderMiniActivity() {
             <span>Tren Pengeluaran</span>
             <span>Puncak: ${window.KasFlowDB.formatRupiah(maxDayExpense)}</span>
           </div>
-          <div class="h-12 flex items-end justify-between gap-1.5 pt-1">
+          <div class="h-16 flex items-end justify-between gap-2 pt-3">
             ${barsHtml}
           </div>
         </div>
