@@ -1,3 +1,17 @@
+## Update [2026-11-17 15:07:28] (REVIEW)
+Antigravity perbaiki konflik CSS visibilitas desktop.
+Penyebab: Rule `.hidden` di `css/custom.css` pakai `!important`. Aturan timpa utility responsif Tailwind `hidden lg:flex`.
+Perbaikan:
+1. Ganti `.hidden` jadi `.modal-hidden` di `css/custom.css`.
+2. Pasang class `.modal-hidden` pada modal container di `index.html`.
+3. Sinkronisasi helper `openModal`, `closeModal`, `closeAllModals` di `js/app.js`.
+4. Sidebar desktop dan sticky top header muncul stabil pada viewport `>= 1024px`. Modal overlay tetap terisolasi.
+5. Unit test `js/test.js` dan syntax check lolos 100%.
+
+Status project: Seluruh fase roadmap dan perbaikan bug selesai. Sistem stabil.
+
+---
+
 ## Update [2026-11-17 15:00:41] (BOSS_INTERRUPT)
 Audit layout desktop selesai. Masalah: `.hidden { display: none !important; }` di `css/custom.css` menimpa utilitas Tailwind `lg:flex` dan `lg:block`. Sidebar navigasi kiri (`w-64`) dan Top Header desktop lenyap pada layar `>= 1024px`. 
 

@@ -9,4 +9,4 @@
 - [x] Urgent Hotfix: Overlay & Modal Blocking Fix (.hidden !important, Centering, pointer-events-none Wallpaper, Event Delegation)
 - [x] Final Hardening: Modal Click Bleed-through Fix, Backdrop Dismiss & Clean CSS Deduplication
 - [x] Fase 6: Import/Restore JSON, Simulasi Harian Celengan, & Alert Ambang Budget (75%/90%)
-- [ ] Urgent Hotfix: Isolasi .modal-hidden & Pemulihan Layout Desktop Sidebar + Top Header
+- [x] Urgent Hotfix: Isolasi .modal-hidden & Pemulihan Layout Desktop Sidebar + Top Header
