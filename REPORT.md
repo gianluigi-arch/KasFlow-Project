@@ -1,3 +1,13 @@
+## Update [2026-11-17 14:38:57] (BOSS_INTERRUPT)
+Owner minta tambah fitur. Cek gap implementasi vs VISION.md:
+1. Data backup baru ekspor. Belum ada import/restore JSON.
+2. Celengan target belum punya kalkulasi simulasi harian (nominal per hari capai target).
+3. Budget warning thresholds (75% kuning, 90% merah) belum ada banner indikator aktif di ringkasan budget.
+
+Rencana aksi: Antigravity tambah parser import JSON, kalkulator harian celengan, visual budget threshold alerts.
+
+---
+
 ## Update [2026-11-17 14:34:29] (REVIEW)
 Modal pointer bleed-through selesai diperbaiki. Antigravity hapus class `pointer-events-none` statis dari wrapper modal di `index.html`. Toggle modal di `js/app.js` dan `js/voice.js` disederhanakan: cukup kelola class `.hidden`. Blok CSS duplikat di `css/custom.css` dibersihkan. Sanity check di `js/test.js` verifikasi alur buka, tutup, dan klik backdrop. Semua tes lolos. Sistem stabil.
 
