@@ -1,3 +1,10 @@
+## Update [2026-11-17 19:10:55] (BOSS_INTERRUPT)
+Ide baru Owner: Interactive Topography & Particle Canvas Wallpaper.
+Analisis: Latar `#09090b` butuh canvas 60fps dinamis. Kartu butuh penyesuaian glassmorphism (`bg-zinc-950/75 backdrop-blur-md border-white/[0.08]`) agar garis kontur dan partikel tembus pandang tanpa rusak kontras teks.
+Rencana: Pasang canvas fixed non-blocking, render 12-15 garis gelombang sinus/kosinus reaktif kursor, render 45/90 partikel kosmik melayang, harmonisasi surface kartu UI.
+
+---
+
 ## Update [2026-11-17 19:04:40] (REVIEW)
 Migrasi Next.js App Router + Tailwind CSS + shadcn/ui tuntas.
 Audit:
