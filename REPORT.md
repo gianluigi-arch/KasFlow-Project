@@ -1,3 +1,14 @@
+## Update [2026-11-17 18:52:27] (BOSS_INTERRUPT)
+Owner beri instruksi migrasi arsitektur: Next.js App Router + Tailwind CSS + shadcn/ui + Interactive Living Wallpaper.
+Status:
+- Database default wajib Rp 0 bersih (tanpa auto-seed). Tombol reset & demo terpisah di Setelan.
+- Fitur bawaan wajib utuh: Voice NLP (id-ID), OCR Struk (Tesseract.js), Pagu Anggaran (alert 75%/90%), Analitik, Celengan, Import/Export JSON/CSV.
+- UI: Linear Precision Dark, navigasi aktif kontras (Sidebar + Bottom Nav: `bg-emerald-500/15 text-emerald-400`), mobile balance card rapi tanpa tombol duplikat.
+- Wallpaper: `<AmbientWallpaper />` aurora mesh floating orbs, grid beam, cursor spotlight (RAF/CSS vars).
+Langkah berikut: Antigravity scaffold Next.js App Router, integrasikan UI/UX shadcn, porting seluruh engine, verifikasi `npm run build`.
+
+---
+
 ## Update [2026-11-17 18:28:26] (REVIEW)
 Fase 12 tuntas. Indikator navigasi aktif desktop dan mobile terpasang.
 
