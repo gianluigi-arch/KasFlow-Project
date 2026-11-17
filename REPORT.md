@@ -1,3 +1,8 @@
+## Update [2026-11-17 14:34:29] (REVIEW)
+Modal pointer bleed-through selesai diperbaiki. Antigravity hapus class `pointer-events-none` statis dari wrapper modal di `index.html`. Toggle modal di `js/app.js` dan `js/voice.js` disederhanakan: cukup kelola class `.hidden`. Blok CSS duplikat di `css/custom.css` dibersihkan. Sanity check di `js/test.js` verifikasi alur buka, tutup, dan klik backdrop. Semua tes lolos. Sistem stabil.
+
+---
+
 ## Update [2026-11-17 14:30:27] (REVIEW)
 Audit commit `fix: resolve modal centering, pointer-events blocking, and document event delegation`:
 

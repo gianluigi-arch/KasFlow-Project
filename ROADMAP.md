@@ -7,4 +7,4 @@
 - [x] Stabilisasi: Perbaikan Dual-Theme Fallback (Light Mode Fix) & Final QA
 - [x] Hotfix & Audit Interaktivitas: Verifikasi modal z-index, click handler, voice NLP, OCR, dan export
 - [x] Urgent Hotfix: Overlay & Modal Blocking Fix (.hidden !important, Centering, pointer-events-none Wallpaper, Event Delegation)
-- [ ] Final Hardening: Modal Click Bleed-through Fix, Backdrop Dismiss & Clean CSS Deduplication
+- [x] Final Hardening: Modal Click Bleed-through Fix, Backdrop Dismiss & Clean CSS Deduplication
