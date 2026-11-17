@@ -119,7 +119,7 @@ function setupEventListeners() {
     }
 
     // 2. Open Modal triggers: #btn-voice, #btn-ocr, #btn-manual, or trigger attributes
-    const voiceBtn = e.target.closest('#btn-voice, #btn-voice-mobile, [data-open-modal="modal-voice"], [data-open-modal="voice-overlay"]');
+    const voiceBtn = e.target.closest('#btn-voice, #btn-voice-mobile, #btn-voice-expense, [data-open-modal="modal-voice"], [data-open-modal="voice-overlay"]');
     if (voiceBtn) {
       e.preventDefault();
       if (window.KasFlowVoice && typeof window.KasFlowVoice.startListening === 'function') {
@@ -130,7 +130,7 @@ function setupEventListeners() {
       return;
     }
 
-    const ocrBtn = e.target.closest('#btn-ocr, #btn-ocr-mobile, [data-open-modal="modal-ocr"], [data-open-modal="ocr-modal"]');
+    const ocrBtn = e.target.closest('#btn-ocr, #btn-ocr-mobile, #btn-ocr-receipt, [data-open-modal="modal-ocr"], [data-open-modal="ocr-modal"]');
     if (ocrBtn) {
       e.preventDefault();
       if (typeof triggerScanReceipt === 'function') {
@@ -141,7 +141,7 @@ function setupEventListeners() {
       return;
     }
 
-    const manualBtn = e.target.closest('#btn-manual, #btn-manual-mobile, [data-open-modal="modal-manual"], [data-open-modal="tx-modal"]');
+    const manualBtn = e.target.closest('#btn-manual, #btn-manual-mobile, #btn-manual-expense, [data-open-modal="modal-manual"], [data-open-modal="tx-modal"]');
     if (manualBtn) {
       e.preventDefault();
       if (typeof openTxModal === 'function') {
@@ -1002,7 +1002,7 @@ function renderTransactionsList() {
 }
 
 /**
- * Render single transaction row (Clean Fintech Aesthetics, No Debug/English Badges)
+ * Render single transaction row (Linear Precision Dense Table List)
  */
 function renderTxRow(tx) {
   const isIncome = tx.type === 'income';
@@ -1010,30 +1010,30 @@ function renderTxRow(tx) {
   const formattedAmount = window.KasFlowDB.formatRupiah(tx.amount);
   const sign = isIncome ? '+' : '-';
   const amountColor = isIncome 
-    ? 'text-emerald-600 dark:text-emerald-400' 
-    : 'text-rose-500 dark:text-rose-400';
+    ? 'text-emerald-400' 
+    : 'text-rose-400';
 
   return `
-    <div class="py-3 flex items-center justify-between group hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 rounded-xl px-2.5 -mx-2.5 transition">
+    <div class="py-2.5 flex items-center justify-between group hover:bg-white/[0.03] rounded-xl px-2 -mx-2 transition">
       <div class="flex items-center space-x-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0 border border-zinc-200/50 dark:border-zinc-800/60 shadow-xs">
-          <i class="ph-bold ${meta.icon} text-lg"></i>
+        <div class="w-8 h-8 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center shrink-0 border border-white/[0.08] shadow-xs">
+          <i class="ph-bold ${meta.icon} text-base"></i>
         </div>
         <div class="min-w-0">
-          <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(tx.note || tx.category)}</div>
-          <div class="flex items-center space-x-2 text-xs text-zinc-400 dark:text-zinc-500">
+          <div class="text-xs sm:text-sm font-semibold text-zinc-100 truncate">${escapeHtml(tx.note || tx.category)}</div>
+          <div class="flex items-center space-x-2 text-[11px] text-zinc-400">
             <span>${escapeHtml(tx.category)}</span>
-            <span>•</span>
-            <span>${tx.date || '-'}</span>
+            <span class="text-zinc-600">•</span>
+            <span class="font-mono text-zinc-500 tabular-nums">${tx.date || '-'}</span>
           </div>
         </div>
       </div>
-      <div class="flex items-center space-x-3 shrink-0 ml-3">
+      <div class="flex items-center space-x-2.5 shrink-0 ml-2">
         <div class="text-right">
-          <div class="text-sm font-semibold tabular-nums ${amountColor}">${sign} ${formattedAmount}</div>
+          <div class="text-xs sm:text-sm font-semibold tabular-nums font-mono ${amountColor}">${sign} ${formattedAmount}</div>
         </div>
-        <button onclick="handleDeleteTx('${tx.id}')" class="p-1.5 text-zinc-300 dark:text-zinc-600 hover:text-rose-500 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition opacity-0 group-hover:opacity-100 focus:opacity-100" title="Hapus">
-          <i class="ph-bold ph-trash text-base"></i>
+        <button onclick="handleDeleteTx('${tx.id}')" class="p-1 text-zinc-500 hover:text-rose-400 rounded-lg hover:bg-rose-950/40 transition opacity-0 group-hover:opacity-100 focus:opacity-100" title="Hapus">
+          <i class="ph-bold ph-trash text-sm"></i>
         </button>
       </div>
     </div>
@@ -1041,7 +1041,7 @@ function renderTxRow(tx) {
 }
 
 /**
- * Render Budget Indicators with Modern 2-Column Grid & Threshold Alerts (75% & 90%)
+ * Render Budget Indicators with Horizontal Mobile Swipe & Linear Desktop 1-Row Grid
  */
 function renderBudgetIndicators() {
   const now = new Date();
@@ -1060,16 +1060,16 @@ function renderBudgetIndicators() {
     overallSpent.textContent = `${window.KasFlowDB.formatRupiah(spending.totalExpense)} terpakai`;
     overallLimit.textContent = `Pagu: ${window.KasFlowDB.formatRupiah(spending.monthlyLimit)}`;
 
-    overallBar.className = 'h-2 rounded-full transition-all duration-500';
+    overallBar.className = 'h-1.5 rounded-full transition-all duration-500';
     if (spending.overallPercentage >= 90) {
       overallBar.classList.add('bg-rose-500');
-      overallBadge.className = 'font-bold text-rose-600 dark:text-rose-400 animate-budget-alert';
+      overallBadge.className = 'font-bold font-mono tabular-nums text-rose-400 animate-budget-alert';
     } else if (spending.overallPercentage >= 75) {
       overallBar.classList.add('bg-amber-500');
-      overallBadge.className = 'font-bold text-amber-600 dark:text-amber-400';
+      overallBadge.className = 'font-bold font-mono tabular-nums text-amber-400';
     } else {
       overallBar.classList.add('bg-emerald-500');
-      overallBadge.className = 'font-bold text-zinc-800 dark:text-zinc-200';
+      overallBadge.className = 'font-bold font-mono tabular-nums text-zinc-200';
     }
   }
 
@@ -1095,11 +1095,11 @@ function renderBudgetIndicators() {
 
       warningBanner.classList.remove('hidden');
       warningBanner.innerHTML = `
-        <div class="p-3 rounded-xl border ${hasCritical ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-300' : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60 text-amber-800 dark:text-amber-300'} flex items-center space-x-2.5 text-xs">
-          <i class="ph-bold ${hasCritical ? 'ph-warning-circle text-rose-500' : 'ph-warning text-amber-500'} text-base shrink-0"></i>
-          <div class="min-w-0">
-            <span class="font-bold">${hasCritical ? 'Peringatan Anggaran Kritis (>90%):' : 'Waspada Anggaran (>75%):'}</span>
-            Kategori <b>${alertCategories.map(c => escapeHtml(c)).join(', ')}</b> mendekati batas pengeluaran bulan ini.
+        <div class="p-2.5 rounded-xl border ${hasCritical ? 'bg-rose-950/40 border-rose-900/60 text-rose-300' : 'bg-amber-950/40 border-amber-900/60 text-amber-300'} flex items-center space-x-2 text-xs">
+          <i class="ph-bold ${hasCritical ? 'ph-warning-circle text-rose-400' : 'ph-warning text-amber-400'} text-base shrink-0"></i>
+          <div class="min-w-0 font-mono text-[11px]">
+            <span class="font-bold font-sans">${hasCritical ? 'Peringatan Kritis (>90%):' : 'Waspada (>75%):'}</span>
+            Kategori <b>${alertCategories.map(c => escapeHtml(c)).join(', ')}</b> mendekati batas pagu.
           </div>
         </div>
       `;
@@ -1109,60 +1109,55 @@ function renderBudgetIndicators() {
     }
   }
 
-  catContainer.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  // Horizontal swipe on mobile (<1024px) & vertical 1 baris per kategori on desktop
+  catContainer.className = 'flex overflow-x-auto snap-x gap-3 no-scrollbar pb-1.5 lg:grid lg:grid-cols-1 lg:gap-2';
   catContainer.innerHTML = catKeys.map(cat => {
     const item = spending.categories[cat];
     const pct = Math.min(100, item.percentage);
     const meta = CATEGORY_ICONS[cat] || CATEGORY_ICONS['Lainnya'];
     const ratio = item.limit > 0 ? (item.spent / item.limit) : 0;
 
-    let cardBorder = 'border-zinc-200/80 dark:border-zinc-800';
-    let badgeClass = 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20';
+    let cardBorder = 'border-white/[0.08]';
+    let badgeClass = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
     let badgeLabel = `${item.percentage}%`;
     let barColor = 'bg-emerald-500';
 
     if (ratio >= 0.90) {
-      cardBorder = 'border-rose-500 dark:border-rose-500/80';
-      badgeClass = 'text-rose-500 bg-rose-500/10 border-rose-500/30 animate-budget-alert';
+      cardBorder = 'border-rose-500/80';
+      badgeClass = 'text-rose-400 bg-rose-500/10 border-rose-500/30 animate-budget-alert';
       badgeLabel = 'Kritis (>90%)';
       barColor = 'bg-rose-500';
     } else if (ratio >= 0.75) {
-      cardBorder = 'border-amber-500 dark:border-amber-500/80';
-      badgeClass = 'text-amber-500 bg-amber-500/10 border-amber-500/30';
+      cardBorder = 'border-amber-500/80';
+      badgeClass = 'text-amber-400 bg-amber-500/10 border-amber-500/30';
       badgeLabel = 'Waspada (>75%)';
       barColor = 'bg-amber-500';
     }
 
     return `
-      <div class="p-3.5 rounded-xl border ${cardBorder} bg-white dark:bg-[#121215] shadow-xs transition-all duration-300 hover:border-emerald-500/30 hover:bg-zinc-900/90 flex flex-col justify-between">
+      <div class="min-w-[210px] lg:min-w-0 lg:w-full shrink-0 snap-start p-2.5 sm:p-3 rounded-xl border ${cardBorder} bg-[#111215]/90 shadow-xs transition-all duration-200 hover:border-emerald-500/30 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between mb-1.5">
             <div class="flex items-center space-x-2 min-w-0">
-              <div class="w-7 h-7 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center text-sm shrink-0">
+              <div class="w-6 h-6 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center text-xs shrink-0">
                 <i class="ph-bold ${meta.icon}"></i>
               </div>
-              <span class="font-semibold text-xs text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(cat)}</span>
+              <span class="font-semibold text-xs text-zinc-100 truncate">${escapeHtml(cat)}</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass} tabular-nums shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass} tabular-nums font-mono shrink-0">
               ${badgeLabel}
             </span>
           </div>
 
-          <div class="mt-2">
-            <div class="text-[11px] text-zinc-400 dark:text-zinc-500">Sisa Anggaran</div>
-            <div class="text-sm font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
-              ${window.KasFlowDB.formatRupiah(item.remaining)}
-            </div>
+          <div class="flex items-center justify-between text-[11px] mt-1 text-zinc-400 font-mono tabular-nums">
+            <span>Sisa: <strong class="text-zinc-200 font-mono">${window.KasFlowDB.formatRupiah(item.remaining)}</strong></span>
+            <span class="text-[10px] text-zinc-500">${window.KasFlowDB.formatRupiah(item.spent)} / ${window.KasFlowDB.formatRupiah(item.limit)}</span>
           </div>
         </div>
 
-        <div class="mt-3">
-          <div class="w-full bg-zinc-100 dark:bg-zinc-800/80 rounded-full h-1.5 overflow-hidden">
+        <div class="mt-2">
+          <div class="w-full bg-zinc-800/80 rounded-full h-1.5 overflow-hidden">
             <div class="${barColor} h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-          </div>
-          <div class="flex justify-between items-center text-[10px] text-zinc-400 dark:text-zinc-500 mt-1.5 tabular-nums">
-            <span>Terpakai ${window.KasFlowDB.formatRupiah(item.spent)}</span>
-            <span>Batas ${window.KasFlowDB.formatRupiah(item.limit)}</span>
           </div>
         </div>
       </div>

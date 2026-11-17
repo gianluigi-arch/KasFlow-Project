@@ -1,12 +1,14 @@
 /**
  * KasFlow Service Worker (Offline-ready)
+ * Upgraded from previous cache versions including kasflow-cache-v5
  */
 
-const CACHE_NAME = 'kasflow-cache-v5';
+const CACHE_NAME = 'kasflow-linear-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
+  './css/style.css',
   './css/custom.css',
   './js/db.js',
   './js/nlp.js',
@@ -19,26 +21,23 @@ const ASSETS_TO_CACHE = [
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('[KasFlow SW] Pre-caching offline assets');
       return cache.addAll(ASSETS_TO_CACHE);
-    }).then(() => self.skipWaiting())
+    })
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(
-        keyList.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log('[KasFlow SW] Removing old cache:', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((key) => key !== CACHE_NAME).map((key) => {
+        console.log('[KasFlow SW] Removing old cache:', key);
+        return caches.delete(key);
+      })
+    )).then(() => self.clients.claim())
   );
 });
 
@@ -59,10 +58,7 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => {
-          // If offline and request failed, return cached response if available
-          return cachedResponse;
-        });
+        .catch(() => cachedResponse);
 
       return cachedResponse || fetchPromise;
     })

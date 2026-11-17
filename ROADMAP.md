@@ -11,4 +11,4 @@
 - [x] Fase 6: Import/Restore JSON, Simulasi Harian Celengan, & Alert Ambang Budget (75%/90%)
 - [x] Urgent Hotfix: Isolasi .modal-hidden & Pemulihan Layout Desktop Sidebar + Top Header
 - [x] Fase 7: Overhaul UI/UX Fintech Mobile-First (Thumb Nav, FAB, Bottom Sheet) & Desktop Bento Craft
-- [ ] Fase 8: Total Redesign Style "Linear Precision Dark" (Mobile-First Ergonomics & Desktop Craft 12-Col)
+- [x] Fase 8: Total Redesign Style "Linear Precision Dark" (Mobile-First Ergonomics & Desktop Craft 12-Col)

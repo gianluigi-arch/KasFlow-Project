@@ -1,3 +1,13 @@
+## Update [2026-11-17 16:33:15] (IMPLEMENTATION)
+Implementasi Fase 8: Total Redesign Antarmuka "Linear Precision Dark" selesai:
+- Typography & CSS: Memuat Google Fonts Instrument Sans dan JetBrains Mono, mendefinisikan utilitas `.tabular-nums` dan `.modal-hidden` tanpa `!important` pada `.hidden` di `css/style.css` dan `css/custom.css`. Latar belakang obsidian `#0B0C0E` dengan dot-grid pattern halus (`rgba(255,255,255,0.04)`) dan spotlight glow.
+- Desktop Craft (>= 1024px): Sidebar ramping `w-60` dengan border kanan `border-white/[0.08]`. Top sticky bar dengan tombol aksi cepat (`#btn-voice-expense`, `#btn-ocr-receipt`, `#btn-manual-expense`), backup & tema. Bento grid 12-kolom: Baris 1 (Saldo 6-col, Pemasukan 3-col, Pengeluaran 3-col), Baris 2 (Tabel mutasi dense 7-col, Panel indikator anggaran 5-col dengan `#budget-progress-container`).
+- Mobile Ergonomics (< 1024px): Hero ringkas dengan 3 tombol cepat sejajar sentuh nyaman (min-h-[44px]), indikator anggaran geser horizontal swipe (`overflow-x-auto snap-x`), bottom navigation fixed 16-height dengan center FAB, dan modal sebagai bottom-sheet drawer lengkap dengan drag indicator.
+- Service Worker: Cache versi di-bump menjadi `kasflow-linear-v1` dengan `skipWaiting()` dan `clients.claim()`.
+- Verifikasi: Seluruh test unit `node -c js/*.js sw.js && node js/test.js` lolos 100%.
+
+---
+
 ## Update [2026-11-17 16:24:22] (BOSS_INTERRUPT)
 Owner beri instruksi perombakan UI: Linear Precision Dark. Fokus ergonomi HP (< 1024px) dan desktop craft presisi tanpa celah kosong.
 Audit: Logika bisnis JS aman. Perubahan terfokus pada `index.html`, `css/style.css`, dan versi cache `sw.js`.

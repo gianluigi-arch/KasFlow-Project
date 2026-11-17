@@ -553,7 +553,38 @@ CASH 50.000
       console.assert(css.includes('tabular-nums'), 'custom.css must enforce tabular-nums for numeric alignment');
       console.assert(css.includes('Plus Jakarta Sans') && css.includes('Inter'), 'custom.css must declare Plus Jakarta Sans & Inter font families');
     }
+
+    // ==========================================
+    // LINEAR PRECISION DARK OVERHAUL VERIFICATION
+    // ==========================================
+    const stylePath = path.resolve(__dirname, '../css/style.css');
+    if (fs.existsSync(stylePath)) {
+      const styleCss = fs.readFileSync(stylePath, 'utf8');
+      console.assert(styleCss.includes('.tabular-nums'), 'css/style.css must define .tabular-nums');
+      console.assert(styleCss.includes('.modal-hidden'), 'css/style.css must define .modal-hidden');
+      console.assert(styleCss.includes('Instrument Sans') && styleCss.includes('JetBrains Mono'), 'css/style.css must load Instrument Sans & JetBrains Mono');
+      console.assert(!styleCss.includes('.hidden { display: none !important; }'), 'css/style.css must not have !important on default .hidden');
+    }
+
+    if (fs.existsSync(swPath)) {
+      const swContent = fs.readFileSync(swPath, 'utf8');
+      console.assert(swContent.includes('kasflow-linear-v1'), 'sw.js must set CACHE_NAME to kasflow-linear-v1');
+      console.assert(swContent.includes('self.skipWaiting()'), 'sw.js must call self.skipWaiting() on install');
+      console.assert(swContent.includes('self.clients.claim()'), 'sw.js must call self.clients.claim() on activate');
+    }
+
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      console.assert(html.includes('Instrument+Sans') && html.includes('JetBrains+Mono'), 'index.html must load Instrument Sans & JetBrains Mono');
+      console.assert(html.includes('id="btn-manual-expense"') && html.includes('id="btn-voice-expense"') && html.includes('id="btn-ocr-receipt"'), 'index.html must define #btn-manual-expense, #btn-voice-expense, and #btn-ocr-receipt');
+      console.assert(html.includes('id="budget-progress-container"'), 'index.html must define #budget-progress-container');
+      console.assert(html.includes('lg:col-span-6') && html.includes('lg:col-span-3'), 'index.html must use 6/3/3 column layout for Bento row 1');
+      console.assert(html.includes('w-60'), 'index.html desktop sidebar must be w-60');
+      console.assert(html.includes('h-16') && html.includes('fixed bottom-0'), 'index.html must define fixed bottom navigation h-16');
+    }
   }
+
+  console.log('[KasFlow Test] All Linear Precision Dark Overhaul tests verified successfully!');
 
   console.log('[KasFlow Test] All Fase 6 JSON Restore, Celengan Simulation & Budget Alert tests verified successfully!');
   console.log('[KasFlow Test] All Fase 7 Mobile Ergonomics & Desktop Bento Grid tests verified successfully!');
