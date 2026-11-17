@@ -1,3 +1,20 @@
+## Update [2026-11-17 14:30:27] (REVIEW)
+Audit commit `fix: resolve modal centering, pointer-events blocking, and document event delegation`:
+
+Bagus:
+- Wallpaper layer isolasi beres (`pointer-events-none`, `-z-10`).
+- Modal centering flexbox rapi.
+- Data attributes `data-view`, `data-open-modal`, `data-close-modal` terpasang.
+
+Temuan Bug & Defek:
+1. Modal click leak: `#voice-overlay` pakai class `pointer-events-none` di root wrapper. Klik tembus ke dashboard bawah modal saat modal aktif. Overlay aktif wajib tangkap event (`pointer-events-auto`), nonaktif cukup ditangani rule `.hidden`.
+2. Duplikasi CSS: `css/custom.css` baris 156-164 deklarasi ulang `.hidden` dan `#wallpaper-layer` identik dengan baris 22-34.
+3. Backdrop dismiss: pastikan klik di luar kotak kartu modal menutup modal bersangkutan.
+
+Langkah lanjut: bersihkan CSS duplikat, cabut `pointer-events-none` statis pada modal aktif, pastikan backdrop click dismiss konsisten di seluruh modal.
+
+---
+
 ## Update [2026-11-17 14:17:34] (BOSS_INTERRUPT)
 Modal rusak. Posisi modal rekam suara di pojok kiri atas bukan tengah. Pasca tutup, halaman dashboard dan sidebar hang/tidak bisa klik (pointer-events terblokir overlay).
 
