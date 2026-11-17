@@ -1,3 +1,16 @@
+## Update [2026-11-17 16:24:22] (BOSS_INTERRUPT)
+Owner beri instruksi perombakan UI: Linear Precision Dark. Fokus ergonomi HP (< 1024px) dan desktop craft presisi tanpa celah kosong.
+Audit: Logika bisnis JS aman. Perubahan terfokus pada `index.html`, `css/style.css`, dan versi cache `sw.js`.
+Rencana:
+1. Pasang Google Fonts Instrument Sans + JetBrains Mono, aktifkan tabular-nums.
+2. Terapkan Obsidian Charcoal `#0B0C0E`, kartu `#111215/90`, border tipis `border-white/[0.08]`.
+3. Atur grid desktop 12-kolom simetris (6-3-3 baris 1, 7-5 baris 2).
+4. Restrukturisasi mobile hero saldo, 3 tombol aksi cepat sejajar, horizontal swipe budget pills, bottom sheet modals, fixed bottom nav bar.
+5. Isolasi class `.modal-hidden`, buang `!important` dari Tailwind `.hidden`.
+6. Bump cache SW ke `kasflow-linear-v1`.
+
+---
+
 ## Update [2026-11-17 16:03:07] (REVIEW)
 Audit commit Fase 7 selesai. Hasil:
 - Tipografi: Plus Jakarta Sans aktif di headings dan nominal saldo. Inter di body text. Rule `tabular-nums` jalan di semua container angka kas.
