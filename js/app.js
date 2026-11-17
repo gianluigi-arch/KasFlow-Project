@@ -875,26 +875,32 @@ function handleImportJSONFile(event) {
 }
 
 /**
- * Clear All Data to Clean Zero
+ * Clear All Data to Clean Zero (Hapus Semua Data)
  */
 function handleClearAllData() {
   if (confirm('PERINGATAN: Semua data transaksi dan celengan akan dihapus bersih (saldo Rp 0). Lanjutkan?')) {
-    window.KasFlowDB.clearAllData();
+    if (window.KasFlowDB && window.KasFlowDB.resetAllData) {
+      window.KasFlowDB.resetAllData();
+    } else if (window.KasFlowDB && window.KasFlowDB.clearAllData) {
+      window.KasFlowDB.clearAllData();
+    }
     renderAll();
     closeAllModals();
-    showNotificationToast('Semua data berhasil dibersihkan. Memulai dari Rp 0.', 'info');
+    showNotificationToast('Semua data berhasil dihapus bersih', 'info');
   }
 }
 
 /**
- * Seed Demo Data Package
+ * Seed Demo Data Package (Isi Data Simulasi)
  */
 function handleSeedDemoData() {
   if (confirm('Timpa data saat ini dengan paket transaksi demo KasFlow?')) {
-    window.KasFlowDB.seedDemoData();
+    if (window.KasFlowDB && window.KasFlowDB.seedDemoData) {
+      window.KasFlowDB.seedDemoData();
+    }
     renderAll();
     closeAllModals();
-    showNotificationToast('Data contoh (mode demo) berhasil dimuat.', 'success');
+    showNotificationToast('Data demo dimuat', 'success');
   }
 }
 

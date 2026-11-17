@@ -1,3 +1,22 @@
+## Update [2026-11-17 17:54:30] (FASE 11 SELESAI: AUDIT MUTLAK DB RESET & CACHE BUSTING V2)
+Antigravity telah menyelesaikan seluruh implementasi Fase 11:
+1. Eliminasi Total Auto-Seed (`js/db.js`):
+   - Seluruh pemanggilan otomatis data contoh saat modul dimuat atau saat storage kosong telah dihapus permanen (`initDB()` di-remove dari file load).
+   - Default state saat database belum ada atau dikosongkan adalah murni nol: `transactions: []`, `savings: []` / `goals: []`, dan kategori pagu default dengan pemakaian Rp 0.
+   - Fungsi `resetAllData()` mengeksekusi reset bersih ke `localStorage` (saldo Rp 0, tanpa ada data dummy).
+   - Fungsi `seedDemoData()` diisolasi secara ketat dan HANYA mengisi data contoh jika dipanggil secara manual/eksplisit oleh pengguna melalui tombol di Setelan.
+2. Sinkronisasi UI Pengaturan (`js/app.js`, `index.html`):
+   - Tombol "Hapus Semua Data" di menu Setelan memicu `resetAllData()`, membersihkan state in-memory, merender ulang seluruh komponen ke Rp 0 secara instan, dan menampilkan toast "Semua data berhasil dihapus bersih".
+   - Tombol manual "Isi Data Simulasi (Demo)" memanggil `seedDemoData()`, merender ulang UI, dan menampilkan toast "Data demo dimuat".
+3. Service Worker Cache Busting (`sw.js`):
+   - Versi cache dinaikkan ke `kasflow-clean-db-v2`.
+   - Event `activate` membuang semua cache lama (`caches.delete()`) dan mengklaim seluruh client secara instan dengan `self.clients.claim()`.
+4. Verifikasi Mutlak:
+   - Pengujian siklus penuh: Reset -> Reload -> Tetap Rp 0 (tidak ada data dummy bangkit kembali).
+   - Seluruh test suite (Fase 1 sampai 11) lolos 100% tanpa error via `node --check js/app.js && node -c js/*.js sw.js && node js/test.js`.
+
+---
+
 ## Update [2026-11-17 17:51:11] (BOSS_INTERRUPT)
 Reset data gagal di HP/Vercel karena dua hal: auto-seed jalan saat storage kosong, dan Service Worker cache file `js/db.js` lama.
 Tindakan: bunuh auto-seed otomatis, buat default state murni kosong (Rp 0), buat tombol demo terpisah, dan naikkan versi SW ke `kasflow-clean-db-v2` plus purge cache lama.

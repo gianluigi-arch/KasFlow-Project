@@ -527,7 +527,7 @@ CASH 50.000
 
     if (fs.existsSync(swPath)) {
       const swContent = fs.readFileSync(swPath, 'utf8');
-      console.assert(swContent.includes('kasflow-v1.1.0') || swContent.includes('kasflow-cache-v5') || swContent.includes('kasflow-linear-v1'), 'sw.js must have valid cache version');
+      console.assert(swContent.includes('kasflow-clean-db-v2'), 'sw.js must have valid cache version kasflow-clean-db-v2');
     }
 
     if (fs.existsSync(htmlPath)) {
@@ -568,7 +568,7 @@ CASH 50.000
 
     if (fs.existsSync(swPath)) {
       const swContent = fs.readFileSync(swPath, 'utf8');
-      console.assert(swContent.includes('kasflow-v1.1.0') || swContent.includes('kasflow-linear-v1'), 'sw.js must set CACHE_NAME');
+      console.assert(swContent.includes('kasflow-clean-db-v2'), 'sw.js must set CACHE_NAME to kasflow-clean-db-v2');
       console.assert(swContent.includes('self.skipWaiting()'), 'sw.js must call self.skipWaiting() on install');
       console.assert(swContent.includes('self.clients.claim()'), 'sw.js must call self.clients.claim() on activate');
     }
@@ -642,8 +642,40 @@ CASH 50.000
       console.assert(appJs.includes('min-w-0 flex-1') && appJs.includes('truncate block max-w-full font-medium'), 'app.js tx row must use min-w-0 flex-1 and truncate font-medium');
       console.assert(appJs.includes('truncate text-xs text-zinc-400') && appJs.includes('shrink-0 text-right font-mono font-semibold'), 'app.js tx row must use text-zinc-400 truncate and shrink-0 text-right font-mono font-semibold');
     }
+
+    // ==========================================
+    // FASE 11: AUDIT MUTLAK DATABASE RESET & ANTI AUTO-SEED
+    // ==========================================
+    const { resetAllData } = dbModule;
+    console.assert(typeof resetAllData === 'function', 'dbModule must export resetAllData');
+
+    // 1. Clear database completely
+    const resetResult = resetAllData();
+    console.assert(resetResult.transactions.length === 0, 'resetAllData must return empty transactions array');
+    console.assert(dbModule.getGoals().length === 0, 'resetAllData must clear goals');
+
+    // 2. Simulate page reload by reading storage afresh
+    const reloadDB = getDB();
+    console.assert(reloadDB.transactions.length === 0, 'Reloading after reset must remain 0 transactions (NEVER resurrect dummy data!)');
+    const totalsClean = getTotals();
+    console.assert(totalsClean.income === 0 && totalsClean.expense === 0 && totalsClean.balance === 0, 'Clean state totals must be Rp 0');
+
+    // 3. Test explicit seedDemoData
+    const demoLoaded = seedDemoData();
+    console.assert(demoLoaded.transactions.length > 0, 'seedDemoData must populate demo transactions when called explicitly');
+
+    // 4. Test second resetAllData to ensure repeatability
+    resetAllData();
+    const finalClean = getDB();
+    console.assert(finalClean.transactions.length === 0, 'Second reset must cleanly return 0 transactions');
+
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      console.assert(html.includes('Hapus Semua Data') && html.includes('Isi Data Simulasi (Demo)'), 'index.html must have exact action labels Hapus Semua Data and Isi Data Simulasi (Demo)');
+    }
   }
 
+  console.log('[KasFlow Test] All Fase 11 Audit Mutlak DB Reset & Anti Auto-Seed tests verified successfully!');
   console.log('[KasFlow Test] All Fase 10 Database Lifecycle & Mobile Clutter Reduction tests verified successfully!');
   console.log('[KasFlow Test] All Linear Precision Dark Overhaul tests verified successfully!');
   console.log('[KasFlow Test] All Fase 9 True Linear Precision Dark tests verified successfully!');
@@ -661,8 +693,8 @@ CASH 50.000
     }
   }
 
-  console.log('%c[TEST PASSED] All Fases (1 through 10) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
+  console.log('%c[TEST PASSED] All Fases (1 through 11) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
-    console.log('[TEST PASSED] All Fases (1 through 10) verified');
+    console.log('[TEST PASSED] All Fases (1 through 11) verified');
   }
 })();

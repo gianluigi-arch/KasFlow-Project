@@ -1,9 +1,9 @@
 /**
  * KasFlow Service Worker (Offline-ready)
- * Upgraded to kasflow-v1.1.0 (Database lifecycle, clean reset, and mobile clutter reduction)
+ * Upgraded to kasflow-clean-db-v2 (Audit & absolute purge of auto-seed dummy cache)
  */
 
-const CACHE_NAME = 'kasflow-v1.1.0';
+const CACHE_NAME = 'kasflow-clean-db-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

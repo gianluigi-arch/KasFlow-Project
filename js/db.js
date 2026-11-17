@@ -169,21 +169,11 @@ function parseRupiah(str) {
 }
 
 /**
- * Initialize Database Lifecycle
- * Uses 'kasflow_initialized' key to ensure auto-seeding only occurs upon first install,
- * preventing unwanted auto-seed when transactions array is legitimately empty.
+ * Seed demo data package (explicit user trigger from Settings)
+ * Populates sample transactions and goals ONLY when explicitly called.
+ * Never called automatically on file load!
  */
-function initDB() {
-  const isInitialized = storageAdapter.getItem(INIT_KEY) === 'true';
-  if (!isInitialized) {
-    seedInitialData();
-  }
-}
-
-/**
- * Seed initial demo data (First install or manual demo restore)
- */
-function seedInitialData() {
+function seedDemoData() {
   const demoDB = JSON.parse(JSON.stringify(DEFAULT_DB));
   saveDB(demoDB);
   storageAdapter.setItem(GOALS_KEY, JSON.stringify(DEFAULT_GOALS));
@@ -192,18 +182,10 @@ function seedInitialData() {
 }
 
 /**
- * Seed demo data package (explicit user trigger from Settings)
+ * Pure Clean Reset: Resets database to absolute clean zero state
+ * Sets transactions: [], goals: [], resets budget limits to clean defaults with 0 spent.
  */
-function seedDemoData() {
-  return seedInitialData();
-}
-
-/**
- * Clear all transaction and goal data to start clean from Rp 0
- * Resets transactions = [], goals = [], keeps budget limits at clean defaults,
- * preserves kasflow_initialized = 'true' without injecting dummy records.
- */
-function clearAllData() {
+function resetAllData() {
   const cleanDB = {
     settings: {
       currency: 'IDR',
@@ -229,20 +211,20 @@ function clearAllData() {
   return cleanDB;
 }
 
+function clearAllData() {
+  return resetAllData();
+}
+
 /**
- * Retrieve database object and auto-sync legacy seed dates to current month
+ * Retrieve database object. Default state when empty is pure clean zero (transactions: []).
+ * NEVER auto-seeds demo data!
  */
 function getDB() {
   try {
     const raw = storageAdapter.getItem(STORAGE_KEY);
     if (!raw) {
-      const isInitialized = storageAdapter.getItem(INIT_KEY) === 'true';
-      if (!isInitialized) {
-        return seedInitialData();
-      } else {
-        saveDB(EMPTY_DB);
-        return JSON.parse(JSON.stringify(EMPTY_DB));
-      }
+      saveDB(EMPTY_DB);
+      return JSON.parse(JSON.stringify(EMPTY_DB));
     }
     const data = JSON.parse(raw);
     if (!data.settings) data.settings = { ...EMPTY_DB.settings };
@@ -444,11 +426,6 @@ function getGoals() {
   try {
     const raw = storageAdapter.getItem(GOALS_KEY);
     if (!raw) {
-      const isInitialized = storageAdapter.getItem(INIT_KEY) === 'true';
-      if (!isInitialized) {
-        storageAdapter.setItem(GOALS_KEY, JSON.stringify(DEFAULT_GOALS));
-        return JSON.parse(JSON.stringify(DEFAULT_GOALS));
-      }
       storageAdapter.setItem(GOALS_KEY, JSON.stringify([]));
       return [];
     }
@@ -693,9 +670,6 @@ function importBackupJSON(jsonString) {
   }
 }
 
-// Auto-initialize DB on module load if needed
-initDB();
-
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     STORAGE_KEY,
@@ -705,10 +679,9 @@ if (typeof module !== 'undefined' && module.exports) {
     DEFAULT_GOALS,
     EMPTY_DB,
     storageAdapter,
-    initDB,
-    seedInitialData,
-    seedDemoData,
+    resetAllData,
     clearAllData,
+    seedDemoData,
     formatRupiah,
     parseRupiah,
     getDB,
@@ -742,10 +715,9 @@ if (typeof window !== 'undefined') {
     DEFAULT_GOALS,
     EMPTY_DB,
     storageAdapter,
-    initDB,
-    seedInitialData,
-    seedDemoData,
+    resetAllData,
     clearAllData,
+    seedDemoData,
     formatRupiah,
     parseRupiah,
     getDB,
