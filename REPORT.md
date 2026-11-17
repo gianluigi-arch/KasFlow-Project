@@ -1,3 +1,14 @@
+## Update [2026-11-17 15:00:41] (BOSS_INTERRUPT)
+Audit layout desktop selesai. Masalah: `.hidden { display: none !important; }` di `css/custom.css` menimpa utilitas Tailwind `lg:flex` dan `lg:block`. Sidebar navigasi kiri (`w-64`) dan Top Header desktop lenyap pada layar `>= 1024px`. 
+
+Solusi: 
+1. Hapus `.hidden !important` global dari `css/custom.css`.
+2. Buat utilitas khusus `.modal-hidden { display: none !important; }` untuk semua overlay modal.
+3. Sinkronkan pemanggilan class modal di `index.html` dan `js/app.js`.
+4. Pulihkan layout desktop: Left Sidebar vertikal permanen, Sticky Top Header dengan action button lengkap, Bottom Nav tetap khusus mobile `< 1024px`.
+
+---
+
 ## Update [2026-11-17 14:48:33] (REVIEW)
 Fase 6 tuntas.
 
