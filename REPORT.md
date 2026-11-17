@@ -1,3 +1,14 @@
+## Update [2026-11-17 13:15:15] (REVIEW)
+Fase 5 selesai. Antigravity pasang dark mode obsidian default, wallpaper dot-grid, spotlight glow kursor/touch.
+
+Audit temukan bug kontras:
+`index.html` tag `<body>` dan `#ambient-wallpaper` hardcode `bg-[#050608]`. Saat user beralih ke tema Terang lewat Setelan, background tetap hitam obsidian. Kartu dan teks tabrakan warna. Mode Terang rusak.
+
+Rencana:
+Perbaiki dual-theme support pada `<body>` dan `#ambient-wallpaper`. Jalankan verifikasi test suite.
+
+---
+
 ## Update [2026-11-17 13:13:30] (FASE 5 SELESAI)
 Antigravity berhasil menyelesaikan implementasi Default Dark Mode Obsidian & Wallpaper Interaktif Tailwind:
 - Default Dark Mode: Skrip instan di `<head>` `index.html` dan `initTheme()` di `js/app.js` memastikan tema default adalah obsidian dark (`localStorage.getItem('kasflow_theme') !== 'light'`) tanpa flash warna putih saat pertama kali dibuka.
