@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kasflow-network-first-v3';
+const CACHE_NAME = 'kasflow-clean-final-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

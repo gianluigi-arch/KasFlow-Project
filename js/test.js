@@ -684,14 +684,7 @@ CASH 50.000
   console.log('[KasFlow Test] All Fase 7 Mobile Ergonomics & Desktop Bento Grid tests verified successfully!');
   console.log('[KasFlow Test] Modal overlay pointer-events & interactivity audit passed successfully!');
 
-  // 8. Restore Default Data if Running in Browser so user sees initial sample
-  if (typeof window !== 'undefined') {
-    // If db only had our tests, seed clean default
-    const current = getDB();
-    if (current.transactions.length <= 3) {
-      saveDB(dbModule.DEFAULT_DB);
-    }
-  }
+  // 8. Browser auto-seed removed so clean reset stays clean
 
   console.log('%c[TEST PASSED] All Fases (1 through 11) verified', 'color: #10b981; font-weight: bold; font-size: 14px;');
   if (typeof module !== 'undefined' && module.exports) {
